@@ -1,0 +1,12 @@
+---
+// Borde de ola: la sección de abajo sube sobre la de arriba con su propio color.
+interface Props { color: string; flip?: boolean }
+const { color, flip } = Astro.props;
+---
+<svg class:list={['wave', { flip }]} viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true" style={`color:${color}`}>
+  <path fill="currentColor" d="M0 91V52C70 12 128 4 190 34c64 31 110 30 176 2C430 9 486-4 560 24c78 30 124 40 200 14 62-21 128-46 214-14 70 26 122 38 194 14 66-22 120-40 176-18 44 17 70 26 96 24v47z"></path>
+</svg>
+<style>
+  .wave { position: absolute; z-index: 3; left: 0; bottom: -1px; width: 100%; height: clamp(34px, 6vw, 90px); pointer-events: none; }
+  .flip { transform: scaleX(-1); }
+</style>

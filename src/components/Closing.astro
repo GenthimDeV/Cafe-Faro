@@ -1,0 +1,67 @@
+---
+import Tower from './Tower.astro';
+import { anchors } from '../data/anchors';
+import { site } from '../data/site';
+import { locales, type Locale } from '../i18n';
+import type { Dictionary } from '../i18n/es';
+
+interface Props { t: Dictionary['closing']; hero: Dictionary['hero']; header: Dictionary['header']; footer: Dictionary['footer']; lang: Locale }
+const { t, hero, header, footer, lang } = Astro.props;
+const other = locales.find((l) => l !== lang)!;
+---
+<section class="scene closing" data-scene="closing" data-lang={lang} aria-labelledby="t-closing">
+  <Tower t={hero} title={t.title} level={2} id="t-closing" />
+  <div class="call">
+    <p>{t.text}</p>
+    <a class="button" href={`#${anchors[lang].plan}`} data-subscribe>{t.cta}</a>
+  </div>
+</section>
+<footer>
+  <p>{footer.note}</p>
+  <p>{footer.madeBy} <a href={site.portfolioUrl}>{site.author}</a></p>
+  <a href={`/${other}/`} lang={other} hreflang={other}>{header.langSwitch}</a>
+</footer>
+
+<style>
+  .closing { height: 100svh; min-height: 620px; max-height: 980px; --fh: min(82svh, 820px); --fx: 26%; --fb: -4svh; --tx: 45%; --ty: clamp(90px, 16svh, 160px); --tt: min(12vw, 26svh, 190px); }
+  .closing[data-lang='en'] { --tt: min(10vw, 24svh, 164px); }
+  .call { position: absolute; z-index: 5; left: 45%; bottom: clamp(30px, 6vh, 64px); display: grid; gap: 16px; justify-items: start; color: var(--cream); }
+  .call p { font-size: 20px; font-weight: 600; }
+  footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 32px; padding: 26px var(--m); background: var(--sea); color: #e9cfb4; font-size: 16px; }
+  footer a { display: inline-block; padding: 4px 0; font-weight: 700; text-decoration: underline; text-underline-offset: 5px; }
+  @media (max-width: 820px) {
+    .closing { --fh: min(58svh, 128vw); --fx: 44%; --fb: 15svh; --tx: var(--m); --ty: 56px; --tt: clamp(60px, 21vw, 130px); }
+    .closing[data-lang='en'] { --tt: clamp(52px, 18vw, 116px); }
+    .closing :global(.sea) { bottom: 0; width: 1500px; }
+    .call { left: var(--m); right: var(--m); bottom: 22px; justify-items: stretch; text-align: center; gap: 12px; }
+    footer { display: grid; }
+  }
+</style>
+
+<script>
+  import { Beam, still } from '../scripts/beam';
+
+  // Aquí la luz va al revés que en la portada: se llega de día y, al bajar, anochece.
+  const scene = document.querySelector<HTMLElement>('[data-scene="closing"]')!;
+  const rest = () => (innerWidth <= 820 ? { angle: 292, width: 24 } : { angle: 343, width: 15 });
+  const beam = new Beam(scene, rest);
+  let touched = false;
+  beam.onTouch = () => (touched = true);
+  scene.querySelector('[data-lamp]')!.addEventListener('click', () => (touched = true));
+
+  let queued = false;
+  const follow = () => {
+    queued = false;
+    if (touched || still.matches) return;
+    const { top, height } = scene.getBoundingClientRect();
+    if (top > innerHeight || top + height < 0) return;
+    const k = Math.min(1, Math.max(0, (innerHeight - top - height * 0.42) / (height * 0.5)));
+    const { angle, width } = rest();
+    if (k < 1 || Math.abs(beam.aim.width - width) > 1) beam.set({ angle, width: 180 - (180 - width) * k });
+  };
+  addEventListener('scroll', () => {
+    if (!queued) requestAnimationFrame(follow);
+    queued = true;
+  }, { passive: true });
+  follow();
+</script>

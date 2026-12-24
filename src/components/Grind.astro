@@ -1,0 +1,171 @@
+---
+import { Picture } from 'astro:assets';
+import Wave from './Wave.astro';
+import { anchors } from '../data/anchors';
+import { grinds, defaultGrind } from '../data/grinds';
+import type { Locale } from '../i18n';
+import type { Dictionary } from '../i18n/es';
+
+interface Props { t: Dictionary['grind']; lang: Locale }
+const { t, lang } = Astro.props;
+const items = grinds.map((g, i) => ({ ...g, ...t.items[i] }));
+// El rótulo de fondo ocupa siempre lo mismo de ancho: las palabras cortas van más grandes.
+const wordSize = (word: string) => {
+  const fit = 148 / word.length;
+  return `--w:${Math.min(21.5, fit).toFixed(1)};--w-small:${Math.min(31, fit * 1.13).toFixed(1)}`;
+};
+---
+<section class="grind" id={anchors[lang].grind} data-grind aria-labelledby="t-grind">
+  <div class="inner">
+    <h2 class="h2" id="t-grind">{t.title}</h2>
+    <div class="words" aria-hidden="true">
+      {items.map((g, i) => <span class:list={['display', { on: i === defaultGrind }]} data-word style={wordSize(g.name)}>{g.name}</span>)}
+    </div>
+    <div class="pots">
+      {items.map((g, i) => (
+        <Picture src={g.image} alt={g.alt} formats={['avif']} fallbackFormat="webp" widths={[420, 640, 900]} sizes="(max-width: 820px) 88vw, 480px" quality={62} class:list={['pot', { on: i === defaultGrind }]} />
+      ))}
+    </div>
+    <div class="text" aria-live="polite">
+      {items.map((g, i) => (
+        <div data-recipe hidden={i !== defaultGrind}>
+          <h3 class="sr">{g.name}</h3>
+          <p>{g.text}</p>
+          <a class="button" href={`#${anchors[lang].plan}`} data-subscribe data-grind-id={g.id}>{t.cta}</a>
+        </div>
+      ))}
+    </div>
+    <div class="numbers">
+      {items.map((g, i) => (
+        <dl data-recipe hidden={i !== defaultGrind}>
+          {g.recipe.map(([value, label]) => <div><dt>{label}</dt><dd class="display">{value}</dd></div>)}
+        </dl>
+      ))}
+    </div>
+    <fieldset class="scale">
+      <legend class="sr">{t.legend}</legend>
+      <canvas data-grains height="76" aria-hidden="true"></canvas>
+      <div class="stops">
+        {items.map((g, i) => (
+          <label>
+            <input type="radio" name="grind-view" value={i} checked={i === defaultGrind} />
+            <span>{g.name}</span>
+          </label>
+        ))}
+      </div>
+      <p class="ends" aria-hidden="true"><span>{t.fine}</span><span>{t.coarse}</span></p>
+    </fieldset>
+  </div>
+  <Wave color="var(--night)" flip />
+</section>
+
+<style>
+  .grind { position: relative; background: var(--sky); overflow: hidden; }
+  .inner { position: relative; max-width: 1440px; margin: auto; padding: clamp(40px, 5vw, 72px) var(--m) clamp(90px, 9vw, 140px); display: grid; grid-template: 'title title title' auto 'text pots numbers' auto 'scale scale scale' auto / 1fr minmax(380px, 1.5fr) 1fr; gap: 8px 32px; }
+  .h2 { grid-area: title; position: relative; z-index: 2; }
+  .words { position: absolute; inset: 0; pointer-events: none; color: #fff; }
+  .words span { position: absolute; left: 50%; top: clamp(190px, 17.5vw, 262px); font-size: calc(var(--w) * min(1vw, 15px)); line-height: 0.8; white-space: nowrap; opacity: 0; transform: translate(-50%, 40px); transition: opacity 0.35s, transform 0.6s cubic-bezier(0.2, 0.9, 0.25, 1); }
+  .words .on { opacity: 1; transform: translate(-50%, 0); }
+  .pots { grid-area: pots; position: relative; width: 100%; max-width: 480px; margin: auto; aspect-ratio: 900 / 1080; }
+  .pots :global(.pot) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0; transform: translateY(8%) rotate(-7deg) scale(0.9); transition: transform 0.6s cubic-bezier(0.2, 0.9, 0.25, 1.05), opacity 0.3s; }
+  .pots :global(.pot.on) { opacity: 1; transform: none; }
+  .text { grid-area: text; align-self: end; position: relative; z-index: 2; padding-bottom: 20px; }
+  .text p { font-size: 21px; font-weight: 600; margin-bottom: 20px; max-width: 17em; }
+  .numbers { grid-area: numbers; align-self: end; justify-self: end; position: relative; z-index: 2; padding-bottom: 20px; min-width: 200px; }
+  dl { display: grid; gap: 6px; }
+  dl div { display: flex; flex-direction: column-reverse; }
+  dt { font-weight: 650; font-size: 19px; }
+  dd { font-size: clamp(40px, 3.6vw, 54px); }
+  .scale { grid-area: scale; }
+  canvas { display: block; width: 100%; height: 76px; }
+  .stops { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .stops label { text-align: center; cursor: pointer; position: relative; }
+  .stops input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; cursor: pointer; }
+  .stops span { display: block; line-height: 54px; font-weight: 700; font-size: 19px; border-radius: 99px; box-shadow: inset 0 0 0 2.5px var(--night); }
+  .stops input:checked + span { background: var(--night); color: var(--sky); }
+  .stops input:focus-visible + span { outline: 3px solid var(--night); outline-offset: 4px; }
+  .ends { display: flex; justify-content: space-between; margin-top: 10px; font-weight: 650; font-size: 17px; }
+  @media (max-width: 820px) {
+    .inner { grid-template: 'title' 'pots' 'scale' 'text' 'numbers' / 1fr; gap: 14px; }
+    .words span { top: 158px; font-size: calc(var(--w-small) * 1vw); }
+    .pots { width: 100%; max-width: 400px; margin-top: 28px; }
+    .text { padding: 8px 0 0; }
+    .text p { max-width: none; }
+    .text .button { display: block; }
+    .numbers { justify-self: stretch; padding: 10px 0 0; }
+    dl { grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 10px; }
+    dt { font-size: 16px; line-height: 1.2; }
+    dd { font-size: clamp(27px, 8.4vw, 42px); }
+    .stops { gap: 6px; }
+    .stops span { font-size: 16px; line-height: 50px; letter-spacing: -0.01em; }
+    canvas { height: 56px; }
+  }
+</style>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-grind]')!;
+  const words = [...root.querySelectorAll('[data-word]')];
+  const pots = [...root.querySelectorAll('.pot')];
+  const groups = ['.text', '.numbers'].map((s) => [...root.querySelectorAll<HTMLElement>(`${s} [data-recipe]`)]);
+  const inputs = [...root.querySelectorAll<HTMLInputElement>('.stops input')];
+  const canvas = root.querySelector<HTMLCanvasElement>('[data-grains]')!;
+  let active = inputs.findIndex((i) => i.checked);
+
+  const show = (i: number) => {
+    active = i;
+    words.forEach((w, k) => w.classList.toggle('on', k === i));
+    pots.forEach((p, k) => {
+      p.classList.toggle('on', k === i);
+      p.setAttribute('aria-hidden', String(k !== i));
+    });
+    groups.forEach((g) => g.forEach((r, k) => (r.hidden = k !== i)));
+    draw();
+  };
+
+  // La molienda, de polvo a grano entero. Siempre la misma tirada, para que no baile al redibujar.
+  function draw() {
+    const c = canvas.getContext('2d');
+    const w = canvas.clientWidth;
+    const h = canvas.clientHeight;
+    if (!c || !w) return;
+    const dpr = Math.min(2, devicePixelRatio);
+    canvas.width = w * dpr;
+    canvas.height = h * dpr;
+    c.scale(dpr, dpr);
+    let seed = 11;
+    const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const small = w < 600 ? 0.72 : 1;
+    const sizes = [1.1, 2, 3.6, 11].map((s) => s * small);
+    const counts = [w * 0.62, w * 0.3, w * 0.13, w * 0.024];
+    const zone = w / 4;
+    counts.forEach((n, z) => {
+            for (let i = 0; i < n; i++) {
+        // Montoncito: más alto en el centro de cada tramo.
+        const t = (rnd() + rnd()) / 2;
+        const x = zone * (z + 0.06 + 0.88 * t);
+        const top = Math.sin(Math.PI * t) * (h - 14);
+        const r = sizes[z] * (0.7 + rnd() * 0.6);
+        const y = h - 8 - r - Math.max(0, top - r * 2) * rnd();
+        c.save();
+        c.translate(x, y);
+        c.rotate(rnd() * 6.28);
+        c.fillStyle = (z === active ? ['#3b1c0f', '#54290f', '#2c140b'] : ['#6795a6', '#74a5b6', '#5c8899'])[i % 3];
+        c.beginPath();
+        c.ellipse(0, 0, r, r * (z === 3 ? 0.68 : 0.8), 0, 0, 6.29);
+        c.fill();
+        if (z === 3) {
+          c.strokeStyle = '#8fd0e8';
+          c.lineWidth = 1.6 * small;
+          c.beginPath();
+          c.moveTo(-r * 0.86, 0);
+          c.bezierCurveTo(-r * 0.3, -r * 0.3, r * 0.3, r * 0.3, r * 0.86, 0);
+          c.stroke();
+        }
+        c.restore();
+      }
+    });
+  }
+  inputs.forEach((input, i) => input.addEventListener('change', () => show(i)));
+  new ResizeObserver(draw).observe(canvas);
+  show(active);
+</script>

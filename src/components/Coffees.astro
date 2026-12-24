@@ -1,0 +1,110 @@
+---
+import { Picture } from 'astro:assets';
+import Wave from './Wave.astro';
+import { anchors } from '../data/anchors';
+import { coffees } from '../data/coffees';
+import type { Locale } from '../i18n';
+import type { Dictionary } from '../i18n/es';
+
+interface Props { t: Dictionary['coffees']; lang: Locale }
+const { t, lang } = Astro.props;
+const items = coffees.map((c, i) => ({ ...c, ...t.items[i] }));
+const vars = (c: (typeof coffees)[number]) => `--ground:${c.colors.ground};--light:${c.colors.light};--ink:${c.colors.ink}`;
+---
+<section class="coffees" id={anchors[lang].coffees} data-coffees data-active="0" style={vars(coffees[0])} aria-labelledby="t-coffees">
+  <div class="inner">
+    <h2 class="h2" id="t-coffees">{t.title}</h2>
+    <div class="bags">
+      {items.map((c, i) => (
+        <Picture src={c.image} alt={t.bagAlt.replace('{name}', c.name)} formats={['avif']} fallbackFormat="webp" widths={[420, 640, 760]} sizes="(max-width: 820px) 380px, 34vw" quality={62} class:list={['bag', { on: i === 0 }]} />
+      ))}
+    </div>
+    <div class="pick" role="group" aria-label={t.pick}>
+      {items.map((c, i) => <button type="button" aria-pressed={i === 0 ? 'true' : 'false'} data-vars={vars(c)}>{c.name}</button>)}
+    </div>
+    <div class="side" aria-live="polite">
+      {items.map((c, i) => (
+        <div data-info hidden={i !== 0}>
+          <p class="when">{c.when}</p>
+          <h3 class="name">{c.name}</h3>
+          <p>{c.text}</p>
+          <p class="roast">{c.roast}</p>
+          <a class="start" href={`#${anchors[lang].plan}`} data-subscribe data-coffee={c.name}>{t.cta.replace('{name}', c.name)}</a>
+        </div>
+      ))}
+    </div>
+    <div class="side notes">
+      {items.map((c, i) => (
+        <div data-info hidden={i !== 0}>
+          <p class="when">{t.notes}</p>
+          <ul class="display">{c.notes.map((n) => <li>{n}</li>)}</ul>
+        </div>
+      ))}
+    </div>
+  </div>
+  <Wave color="var(--sky)" />
+</section>
+
+<style>
+  .coffees { position: relative; background: var(--ground); color: var(--ink); transition: background 0.5s, color 0.5s; overflow: hidden; }
+  .coffees::before { content: ''; position: absolute; inset: 0; background: var(--light); clip-path: polygon(50% 42%, 100% -6%, 100% 62%); transition: background 0.5s, clip-path 0.7s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .coffees[data-active='1']::before { clip-path: polygon(50% 42%, 100% 34%, 100% 104%); }
+  .coffees[data-active='2']::before { clip-path: polygon(50% 42%, 0 4%, 0 76%); }
+  .inner { position: relative; max-width: 1360px; margin: auto; padding: clamp(64px, 8vw, 112px) var(--m) clamp(100px, 13vw, 190px); display: grid; grid-template: 'title title title' 'info bags notes' 'pick pick pick' / 1fr minmax(340px, 1.15fr) 1fr; gap: 20px 40px; }
+  .h2 { grid-area: title; }
+  .side { grid-area: info; align-self: end; padding-bottom: 40px; font-size: 20px; }
+  .side.notes { grid-area: notes; }
+  .when { font-size: 21px; font-weight: 700; }
+  .name { font-size: clamp(50px, 5.4vw, 84px); margin: 4px 0 14px; }
+  .roast { margin-top: 8px; font-weight: 700; }
+  .start { display: inline-block; margin-top: 18px; padding: 6px 0; font-weight: 700; text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 7px; }
+  .start:hover { text-decoration-thickness: 5px; }
+  .notes ul { display: grid; gap: 2px; font-size: clamp(32px, 3.4vw, 50px); line-height: 1.12; margin-top: 4px; }
+  .bags { grid-area: bags; position: relative; aspect-ratio: 800 / 1040; }
+  .bags :global(.bag) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0; transform: translateX(38%) rotate(14deg) scale(0.86); transition: transform 0.7s cubic-bezier(0.2, 0.9, 0.25, 1.05), opacity 0.35s; }
+  .bags :global(.bag.on) { opacity: 1; transform: none; }
+  .bags :global(.bag.gone) { transform: translateX(-38%) rotate(-14deg) scale(0.86); }
+  .pick { grid-area: pick; justify-content: center; }
+  .pick [aria-pressed='true'] { background: var(--ink); color: var(--ground); }
+  @media (max-width: 820px) {
+    .inner { grid-template: 'title' 'bags' 'pick' 'info' 'notes' / 1fr; gap: 12px; }
+    .bags { width: min(100%, 380px); margin: auto; }
+    .pick button { flex: 1; padding: 0 14px; }
+    .side { padding: 12px 0 0; }
+    .coffees::before { clip-path: polygon(50% 34%, 100% 10%, 100% 54%); }
+    .coffees[data-active='1']::before { clip-path: polygon(50% 34%, 100% 30%, 100% 80%); }
+    .coffees[data-active='2']::before { clip-path: polygon(50% 34%, 0 12%, 0 56%); }
+  }
+</style>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-coffees]')!;
+  const buttons = [...root.querySelectorAll<HTMLButtonElement>('.pick button')];
+  const bags = [...root.querySelectorAll<HTMLElement>('.bag')];
+  const sides = [...root.querySelectorAll('.side')].map((s) => [...s.querySelectorAll<HTMLElement>('[data-info]')]);
+
+  const show = (active: number) => {
+    root.dataset.active = String(active);
+    root.style.cssText = buttons[active].dataset.vars!;
+    buttons.forEach((b, i) => b.setAttribute('aria-pressed', String(i === active)));
+    bags.forEach((b, i) => {
+      b.classList.toggle('on', i === active);
+      b.classList.toggle('gone', i < active);
+      b.setAttribute('aria-hidden', String(i !== active));
+    });
+    sides.forEach((infos) => infos.forEach((info, i) => (info.hidden = i !== active)));
+  };
+  buttons.forEach((b, i) => b.addEventListener('click', () => show(i)));
+  show(0);
+
+  // En el móvil, la bolsa también se pasa con el dedo.
+  const stage = root.querySelector<HTMLElement>('.bags')!;
+  let from = 0;
+  stage.addEventListener('touchstart', (e) => (from = e.touches[0].clientX), { passive: true });
+  stage.addEventListener('touchend', (e) => {
+    const moved = e.changedTouches[0].clientX - from;
+    if (Math.abs(moved) < 40) return;
+    const next = Number(root.dataset.active) + (moved < 0 ? 1 : -1);
+    if (buttons[next]) show(next);
+  });
+</script>

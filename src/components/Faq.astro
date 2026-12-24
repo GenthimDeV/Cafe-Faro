@@ -1,0 +1,41 @@
+---
+import Wave from './Wave.astro';
+import Mark from './Mark.astro';
+import { anchors } from '../data/anchors';
+import type { Locale } from '../i18n';
+import type { Dictionary } from '../i18n/es';
+
+interface Props { t: Dictionary['faq']; lang: Locale }
+const { t, lang } = Astro.props;
+---
+<section class="faq" id={anchors[lang].faq} aria-labelledby="t-faq">
+  <div class="inner">
+    <h2 class="h2" id="t-faq">{t.title}</h2>
+    <div>
+      {t.items.map((item) => (
+        <details name="faq">
+          <summary><span>{item.q}</span><i><Mark size={30} /></i></summary>
+          <p>{item.a}</p>
+        </details>
+      ))}
+    </div>
+  </div>
+  <Wave color="var(--yolk)" flip />
+</section>
+
+<style>
+  .faq { position: relative; background: var(--red-dark); color: #fff3dc; }
+  .inner { max-width: 1360px; margin: auto; padding: clamp(56px, 6vw, 90px) var(--m) clamp(110px, 12vw, 180px); display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 32px clamp(32px, 6vw, 96px); }
+  details { border-top: 2.5px solid #d9614b; }
+  details:last-child { border-bottom: 2.5px solid #d9614b; }
+  summary { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 20px 0; cursor: pointer; list-style: none; font: 400 clamp(23px, 2.2vw, 32px) / 1.15 var(--display); }
+  summary::-webkit-details-marker { display: none; }
+  /* El haz apunta a la pregunta cerrada y baja a alumbrar la respuesta al abrirla. */
+  i { flex: none; display: block; transform-origin: 21% 50%; transform: rotate(180deg) translateX(-58%); transition: transform 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.2), color 0.2s; }
+  [open] i { transform: rotate(90deg); color: #ffc34d; }
+  details p { padding: 0 60px 24px 0; font-size: 20px; max-width: 34em; }
+  @media (max-width: 820px) {
+    .inner { grid-template-columns: minmax(0, 1fr); }
+    details p { padding-right: 0; font-size: 19px; }
+  }
+</style>

@@ -1,0 +1,327 @@
+---
+import { Picture } from 'astro:assets';
+import tower from '../assets/faro-dia.webp';
+import { coffees } from '../data/coffees';
+import { grinds } from '../data/grinds';
+import type { Dictionary } from '../i18n/es';
+
+interface Props { t: Dictionary['subscribe']; bagAlt: string; grindNames: string[] }
+const { t, bagAlt, grindNames } = Astro.props;
+const total = 3;
+const d = t.delivery;
+const fields = [
+  { name: 'name', label: d.name, type: 'text', autocomplete: 'name' },
+  { name: 'email', label: d.email, type: 'email', autocomplete: 'email' },
+  { name: 'address', label: d.address, type: 'text', autocomplete: 'street-address' },
+  { name: 'postal', label: d.postal, type: 'text', autocomplete: 'postal-code' },
+  { name: 'city', label: d.city, type: 'text', autocomplete: 'address-level2' },
+] as const;
+const vars = (c: (typeof coffees)[number]) => `--ground:${c.colors.ground};--light:${c.colors.light};--ink:${c.colors.ink}`;
+const pictures = { formats: ['avif' as const], fallbackFormat: 'webp' as const, quality: 62, loading: 'lazy' as const };
+---
+<dialog class="subscribe" data-dialog aria-label={t.title} data-messages={JSON.stringify({ progress: t.progress, required: d.required, email: d.emailInvalid, postal: d.postalInvalid, confirm: t.summary.confirm, confirming: t.summary.confirming, title: t.done.title, text: t.done.text })}>
+  <div class="sheet" style={vars(coffees[0])}>
+    <div class="window" aria-hidden="true">
+      {coffees.map((c, i) => <Picture {...pictures} src={c.image} alt={bagAlt.replace('{name}', c.name)} widths={[300, 520]} sizes="(max-width: 820px) 150px, 340px" class:list={['bag', { on: i === 0 }]} />)}
+    </div>
+    <button type="button" class="close" data-close aria-label={t.closeLabel}>
+      <svg width="22" height="22" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M4 4l12 12M16 4L4 16"></path></svg>
+    </button>
+    <form novalidate>
+      <p class="progress" data-progress></p>
+
+      <section data-step="1">
+        <h2 tabindex="-1">{t.steps.coffee}</h2>
+        <fieldset>
+          <legend>{t.coffeeLegend}</legend>
+          <div class="pick">
+            {coffees.map((c) => <label><input type="radio" name="coffee" value={c.name} data-vars={vars(c)} /><span>{c.name}</span></label>)}
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>{t.grindLegend}</legend>
+          <div class="pick">
+            {grinds.map((g, i) => <label><input type="radio" name="grind" value={g.id} data-label={grindNames[i]} /><span>{grindNames[i]}</span></label>)}
+          </div>
+        </fieldset>
+        <p class="error" role="alert" data-choice-error hidden>{t.choiceError}</p>
+        <p class="small">{t.coffeeNote}</p>
+      </section>
+
+      <section data-step="2" hidden>
+        <h2 tabindex="-1">{t.steps.delivery}</h2>
+        <div class="fields">
+          {fields.map((f) => (
+            <div class={`field f-${f.name}`}>
+              <label for={`sub-${f.name}`}>{f.label}</label>
+              <input id={`sub-${f.name}`} name={f.name} type={f.type} autocomplete={f.autocomplete} maxlength={f.name === 'postal' ? 10 : 120} required data-field aria-describedby={`sub-${f.name}-error`} />
+              <p id={`sub-${f.name}-error`} class="error" hidden></p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section data-step="3" hidden>
+        <h2 tabindex="-1">{t.steps.summary}</h2>
+        <dl>
+          <div><dt>{t.summary.coffee}</dt><dd data-sum="coffee"></dd><button type="button" data-goto="1" aria-label={t.summary.editCoffee}>{t.summary.edit}</button></div>
+          <div><dt>{t.summary.delivery}</dt><dd data-sum="delivery"></dd><button type="button" data-goto="2" aria-label={t.summary.editDelivery}>{t.summary.edit}</button></div>
+          <div><dt>{t.summary.price}</dt><dd>{t.summary.priceValue}</dd></div>
+        </dl>
+        <p class="small">{t.demo}</p>
+      </section>
+
+      <div class="nav">
+        <button type="button" class="button back" data-back hidden>{t.back}</button>
+        <button type="button" class="button" data-next>{t.next}</button>
+        <button type="button" class="button" data-confirm hidden>{t.summary.confirm}</button>
+      </div>
+    </form>
+
+    {/* Al confirmar, el haz se abre desde la lámpara y se hace de día en toda la hoja. */}
+    <div class="done" data-done hidden>
+      <Picture {...pictures} src={tower} alt="" widths={[420, 640]} sizes="(max-width: 820px) 260px, 360px" class="tower" />
+      <div>
+        <h2 tabindex="-1" data-done-title></h2>
+        <p data-done-text></p>
+        <p class="small">{t.done.demo}</p>
+        <button type="button" class="button" data-close>{t.done.close}</button>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<style>
+  .subscribe { width: min(980px, calc(100vw - 40px)); max-width: none; max-height: calc(100dvh - 40px); margin: auto; padding: 0; border: 0; border-radius: 30px; background: var(--cream); color: var(--night); overflow: hidden; opacity: 0; transform: translateY(40px); transition: opacity 0.25s, transform 0.35s cubic-bezier(0.2, 0.9, 0.25, 1), overlay 0.25s allow-discrete, display 0.25s allow-discrete; }
+  .subscribe[open] { opacity: 1; transform: none; }
+  @starting-style { .subscribe[open] { opacity: 0; transform: translateY(40px); } }
+  .subscribe::backdrop { background: rgb(6 15 24 / 0.72); }
+  :global(html:has(dialog[open])) { overflow: hidden; }
+  .sheet { position: relative; display: grid; grid-template-columns: 0.72fr 1fr; max-height: calc(100dvh - 40px); }
+  .window { position: relative; background: var(--ground); transition: background 0.4s; overflow: hidden; min-height: 600px; }
+  .window::before { content: ''; position: absolute; inset: 0; background: var(--light); clip-path: polygon(30% 44%, 100% 4%, 100% 84%); transition: background 0.4s; }
+  .window :global(.bag) { position: absolute; left: 7%; top: 50%; width: 86%; height: auto; translate: 0 -50%; opacity: 0; transform: translateY(30%) rotate(10deg); transition: transform 0.5s cubic-bezier(0.2, 0.9, 0.25, 1.05), opacity 0.25s; }
+  .window :global(.bag.on) { opacity: 1; transform: none; }
+  .close { position: absolute; z-index: 4; right: 14px; top: 14px; width: 48px; height: 48px; display: grid; place-items: center; border-radius: 50%; }
+  .close:hover { background: rgb(11 28 44 / 0.1); }
+  form { padding: 34px 36px 32px; display: flex; flex-direction: column; overflow-y: auto; max-height: calc(100dvh - 40px); }
+  h2 { font-size: clamp(34px, 4vw, 48px); margin: 2px 0 20px; outline: none; }
+  .progress { font-weight: 700; font-size: 17px; padding-right: 50px; }
+  fieldset { margin-bottom: 20px; }
+  legend, .field label, dt { font-weight: 700; font-size: 17px; margin-bottom: 8px; }
+  .pick label { position: relative; }
+  .pick input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+  .pick span { padding: 0 20px; }
+  .pick input:checked + span { background: var(--night); color: var(--cream); }
+  .pick input:focus-visible + span { outline: 3px solid var(--red); outline-offset: 3px; }
+  .fields { display: grid; grid-template-columns: 0.8fr 1fr; gap: 14px; }
+  .f-name, .f-email, .f-address { grid-column: 1 / -1; }
+  .field label { display: block; margin-bottom: 5px; }
+  .field input { width: 100%; height: 52px; padding: 0 16px; border: 2.5px solid var(--night); border-radius: 14px; background: #fffaf0; font-weight: 600; }
+  .field input[aria-invalid] { border-color: var(--red); }
+  .error { color: #a8200c; font-weight: 700; font-size: 16px; margin-top: 5px; }
+  .small { font-size: 16px; }
+  dl div { display: grid; grid-template-columns: 1fr auto; padding: 14px 0; border-top: 2px solid rgb(11 28 44 / 0.18); }
+  dt { margin: 0; }
+  dd { grid-column: 1; font-size: 19px; white-space: pre-line; overflow-wrap: anywhere; }
+  dl button { grid-column: 2; grid-row: 1 / 3; align-self: center; padding: 10px 0 10px 18px; font-weight: 700; text-decoration: underline; text-underline-offset: 5px; }
+  .nav { display: flex; gap: 10px; margin-top: auto; padding-top: 24px; }
+  .nav .button { flex: 1; }
+  .button.back { flex: 0 1 auto; background: none; color: var(--night); box-shadow: inset 0 0 0 2.5px currentColor; }
+  .button[aria-busy='true'] { opacity: 0.75; cursor: wait; }
+  .done { position: absolute; z-index: 3; inset: 0; background: var(--yolk); display: grid; grid-template-columns: 0.72fr 1fr; align-items: center; overflow: hidden; clip-path: var(--beam); }
+  .done :global(.tower) { position: absolute; left: 20%; top: 6%; height: 104%; width: auto; transform: translateX(-50%); max-width: none; }
+  .done > div { position: relative; grid-column: 2; padding: 30px 48px 30px 20px; }
+  .done h2 { font-size: clamp(42px, 5.4vw, 68px); overflow-wrap: anywhere; }
+  .done p { font-size: 21px; font-weight: 600; margin-bottom: 12px; }
+  .done .small { font-size: 16px; margin-bottom: 24px; }
+  @media (max-width: 820px) {
+    .subscribe { width: 100%; max-height: 94dvh; margin: auto 0 0; border-radius: 28px 28px 0 0; }
+    .sheet { grid-template-columns: minmax(0, 1fr); grid-template-rows: 124px minmax(0, 1fr); max-height: 94dvh; }
+    .window { min-height: 0; }
+    .window::before { clip-path: polygon(24% 60%, 100% -30%, 100% 130%); }
+    .window :global(.bag) { left: 22px; top: 14px; width: 150px; translate: none; }
+    .close { background: var(--cream); }
+    form { padding: 20px 20px 22px; max-height: none; min-height: 0; }
+    .sheet:has([data-step='2']:not([hidden])) { grid-template-rows: 64px minmax(0, 1fr); }
+    h2 { margin-bottom: 14px; }
+    .pick { gap: 8px; }
+    .pick span { padding: 0 17px; min-height: 48px; line-height: 48px; font-size: 17px; }
+    .fields { gap: 10px 12px; }
+    .field input { height: 48px; }
+    .done { grid-template-columns: 1fr; align-items: end; }
+    .done :global(.tower) { left: 50%; top: 14px; height: 76%; }
+    .done > div { grid-column: 1; padding: 22px 20px; background: var(--yolk); border-radius: 26px 26px 0 0; }
+    .done p { font-size: 19px; }
+    .done .button { display: block; width: 100%; }
+  }
+</style>
+
+<script>
+  import { beamShape, still } from '../scripts/beam';
+
+  // Sin JavaScript, los botones «Suscribirme» siguen llevando al plan. Con él abren esta hoja.
+  // Todo vive en memoria: no se envía ni se guarda nada.
+  const dialog = document.querySelector<HTMLDialogElement>('[data-dialog]')!;
+  const $ = <T extends HTMLElement>(s: string) => dialog.querySelector<T>(s)!;
+  const $$ = <T extends HTMLElement>(s: string) => [...dialog.querySelectorAll<T>(s)];
+  const msg: Record<string, string> = JSON.parse(dialog.dataset.messages!);
+  const sheet = $('.sheet');
+  const form = $<HTMLFormElement>('form');
+  const steps = $$('[data-step]');
+  const bags = $$('.bag');
+  const coffees = $$<HTMLInputElement>('[name="coffee"]');
+  const fields = $$<HTMLInputElement>('[data-field]');
+  const choiceError = $('[data-choice-error]');
+  const confirmButton = $<HTMLButtonElement>('[data-confirm]');
+  const done = $('[data-done]');
+  let step = 1;
+  let wait = 0;
+  let frame = 0;
+
+  const chosen = (name: string) => form.querySelector<HTMLInputElement>(`[name="${name}"]:checked`);
+  const value = (name: string) => form.querySelector<HTMLInputElement>(`[name="${name}"]`)!.value.trim();
+
+  const go = (n: number, focus = true) => {
+    step = n;
+    steps.forEach((s, i) => (s.hidden = i + 1 !== n));
+    $('[data-progress]').textContent = msg.progress.replace('{n}', String(n)).replace('{total}', String(steps.length));
+    $('[data-back]').hidden = n === 1;
+    $('[data-next]').hidden = n === steps.length;
+    confirmButton.hidden = n !== steps.length;
+    choiceError.hidden = true;
+    if (n === steps.length) {
+      $('[data-sum="coffee"]').textContent = `${chosen('coffee')!.value}\n${chosen('grind')!.dataset.label}`;
+      $('[data-sum="delivery"]').textContent = `${value('name')}\n${value('address')}\n${value('postal')} ${value('city')}\n${value('email')}`;
+    }
+    form.scrollTop = 0;
+    if (focus) steps[n - 1].querySelector('h2')!.focus();
+  };
+
+  const paintBag = () => {
+    const i = Math.max(0, coffees.findIndex((c) => c.checked));
+    sheet.style.cssText = coffees[i].dataset.vars!;
+    bags.forEach((b, k) => b.classList.toggle('on', k === i));
+  };
+  form.addEventListener('change', () => {
+    paintBag();
+    if (chosen('coffee') && chosen('grind')) choiceError.hidden = true;
+  });
+
+  const problem = (input: HTMLInputElement) => {
+    const v = input.value.trim();
+    if (!v) return msg.required;
+    if (input.name === 'email' && !/^[^\s@]+@[^\s@.]+(\.[^\s@.]+)+$/.test(v)) return msg.email;
+    if (input.name === 'postal' && !/^[A-Za-z0-9][A-Za-z0-9 -]{2,8}[A-Za-z0-9]$/.test(v)) return msg.postal;
+    return '';
+  };
+  const check = (input: HTMLInputElement) => {
+    const text = problem(input);
+    const out = $(`#${input.id}-error`);
+    out.textContent = text;
+    out.hidden = !text;
+    if (text) input.setAttribute('aria-invalid', 'true');
+    else input.removeAttribute('aria-invalid');
+    return !text;
+  };
+  // Un campo no se queja hasta que se ha pasado por él.
+  fields.forEach((input) => {
+    input.addEventListener('blur', () => {
+      if (!input.value && !input.dataset.touched) return;
+      input.dataset.touched = 'true';
+      check(input);
+    });
+    input.addEventListener('input', () => input.dataset.touched && check(input));
+  });
+
+  const advance = () => {
+    if (step === 1 && !(chosen('coffee') && chosen('grind'))) {
+      choiceError.hidden = false;
+      form.querySelector<HTMLInputElement>(`[name="${chosen('coffee') ? 'grind' : 'coffee'}"]`)!.focus();
+      return;
+    }
+    if (step === 2) {
+      const wrong = fields.filter((input) => {
+        input.dataset.touched = 'true';
+        return !check(input);
+      });
+      if (wrong.length) return wrong[0].focus();
+    }
+    if (step < steps.length) go(step + 1);
+  };
+
+  const dawn = () => {
+    $('[data-done-title]').textContent = msg.title.replace('{name}', value('name').split(/\s+/)[0]);
+    $('[data-done-text]').textContent = msg.text.replace('{coffee}', chosen('coffee')!.value);
+    done.hidden = false;
+    const tower = done.querySelector('.tower')!.getBoundingClientRect();
+    const box = done.getBoundingClientRect();
+    const x = tower.left - box.left + tower.width * 0.472;
+    const y = tower.top - box.top + tower.height * 0.2575;
+    const t0 = performance.now();
+    const open = () => {
+      const k = still.matches ? 1 : Math.min(1, (performance.now() - t0) / 1100);
+      done.style.setProperty('--beam', beamShape(x, y, { angle: 20 - 60 * (1 - k), width: 8 + 172 * k ** 3 }));
+      if (k < 1) frame = requestAnimationFrame(open);
+      else $('[data-done-title]').focus();
+    };
+    open();
+  };
+  const busy = (on: boolean) => {
+    confirmButton.disabled = on;
+    confirmButton.setAttribute('aria-busy', String(on));
+    confirmButton.textContent = on ? msg.confirming : msg.confirm;
+  };
+  confirmButton.addEventListener('click', () => {
+    busy(true);
+    wait = window.setTimeout(() => {
+      busy(false);
+      dawn();
+    }, 900);
+  });
+
+  $('[data-next]').addEventListener('click', advance);
+  $('[data-back]').addEventListener('click', () => go(step - 1));
+  $$('[data-goto]').forEach((b) => b.addEventListener('click', () => go(Number(b.dataset.goto))));
+  $$('[data-close]').forEach((b) => b.addEventListener('click', () => dialog.close()));
+  form.addEventListener('submit', (e) => e.preventDefault());
+  form.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' || (e.target as Element).tagName !== 'INPUT') return;
+    e.preventDefault();
+    advance();
+  });
+  dialog.addEventListener('click', (e) => e.target === dialog && dialog.close());
+
+  const reset = () => {
+    clearTimeout(wait);
+    cancelAnimationFrame(frame);
+    busy(false);
+    form.reset();
+    done.hidden = true;
+    fields.forEach((input) => {
+      delete input.dataset.touched;
+      input.removeAttribute('aria-invalid');
+      $(`#${input.id}-error`).hidden = true;
+    });
+  };
+
+  document.addEventListener('click', (e) => {
+    if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const link = (e.target as Element).closest<HTMLElement>('[data-subscribe]');
+    if (!link) return;
+    e.preventDefault();
+    e.stopPropagation();
+    reset();
+    // Lo que se haya estado mirando en la página llega ya marcado.
+    const coffee = link.dataset.coffee ?? document.querySelector('[data-coffees] [aria-pressed="true"]')?.textContent;
+    const seen = document.querySelector<HTMLInputElement>('[name="grind-view"]:checked');
+    const grinds = $$<HTMLInputElement>('[name="grind"]');
+    const grind = link.dataset.grindId ? grinds.find((g) => g.value === link.dataset.grindId) : grinds[Number(seen?.value ?? 1)];
+    coffees.forEach((c) => (c.checked = c.value === coffee));
+    if (grind) grind.checked = true;
+    paintBag();
+    go(1, false);
+    dialog.showModal();
+    steps[0].querySelector('h2')!.focus();
+  }, true);
+</script>

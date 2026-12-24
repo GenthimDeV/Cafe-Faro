@@ -1,16 +1,13 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import Header from '../../components/Header.astro';
 import Hero from '../../components/Hero.astro';
-import Marquee from '../../components/Marquee.astro';
-import About from '../../components/About.astro';
-import HowItWorks from '../../components/HowItWorks.astro';
 import Coffees from '../../components/Coffees.astro';
+import Grind from '../../components/Grind.astro';
+import Month from '../../components/Month.astro';
 import Plan from '../../components/Plan.astro';
 import Faq from '../../components/Faq.astro';
-import FinalCta from '../../components/FinalCta.astro';
+import Closing from '../../components/Closing.astro';
 import SubscribeDialog from '../../components/SubscribeDialog.astro';
-import Footer from '../../components/Footer.astro';
 import { locales, useTranslations, type Locale } from '../../i18n';
 
 export function getStaticPaths() {
@@ -20,27 +17,13 @@ export function getStaticPaths() {
 const lang = Astro.params.lang as Locale;
 const t = useTranslations(lang);
 ---
-
-<BaseLayout
-  lang={lang}
-  title={t.meta.title}
-  description={t.meta.description}
-  ogImageAlt={t.meta.ogImageAlt}
-  skipLabel={t.a11y.skipToContent}
->
-  <Header slot="header" t={t.header} lang={lang} />
-  <Hero t={t.hero} lang={lang} />
-  <Marquee t={t.marquee} />
-  <About t={t.about} />
-  <HowItWorks t={t.how} lang={lang} />
+<BaseLayout lang={lang} title={t.meta.title} description={t.meta.description} ogImageAlt={t.meta.ogImageAlt} skipLabel={t.a11y.skipToContent}>
+  <Hero slot="header" t={t.hero} header={t.header} lang={lang} />
   <Coffees t={t.coffees} lang={lang} />
+  <Grind t={t.grind} lang={lang} />
+  <Month t={t.month} lang={lang} />
   <Plan t={t.plan} lang={lang} />
   <Faq t={t.faq} lang={lang} />
-  <FinalCta t={t.finalCta} lang={lang} />
-  <SubscribeDialog
-    t={t.subscribe}
-    coffees={t.coffees.items.map((c) => c.name)}
-    grinds={t.how.grinds}
-  />
-  <Footer slot="footer" t={t.footer} />
+  <Closing t={t.closing} hero={t.hero} header={t.header} footer={t.footer} lang={lang} />
+  <SubscribeDialog t={t.subscribe} bagAlt={t.coffees.bagAlt} grindNames={t.grind.items.map((g) => g.name)} />
 </BaseLayout>

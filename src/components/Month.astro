@@ -1,0 +1,156 @@
+---
+import { Picture } from 'astro:assets';
+import top from '../assets/faro-cima.webp';
+import { anchors } from '../data/anchors';
+import { DAYS, phases } from '../data/month';
+import type { Locale } from '../i18n';
+import type { Dictionary } from '../i18n/es';
+
+interface Props { t: Dictionary['month']; lang: Locale }
+const { t, lang } = Astro.props;
+const days = Array.from({ length: DAYS }, (_, i) => i + 1);
+---
+<section class="month" id={anchors[lang].month} data-month data-day-label={t.day} data-phases={JSON.stringify(t.phases)} aria-labelledby="t-month">
+  <div class="inner">
+    <h2 class="h2" id="t-month">{t.title}</h2>
+    <div class="dial" role="slider" tabindex="0" aria-label={t.dial} aria-valuemin="1" aria-valuemax={DAYS} aria-valuenow="1">
+      <div class="light" aria-hidden="true"></div>
+      {days.map((d) => <span class="day" aria-hidden="true" style={`--a:${((d - 1) * 360) / DAYS - 90}deg`} data-n={d}><b>{d}</b></span>)}
+      <Picture src={top} alt="" formats={['avif']} fallbackFormat="webp" widths={[420, 640, 900]} sizes="(max-width: 820px) 80vw, 560px" quality={62} class="top" />
+    </div>
+    <div class="now">
+      <p class="which" data-which>{t.day.replace('{n}', '1')}</p>
+      <h3 data-name>{t.phases[0].name}</h3>
+      <p class="what" data-what>{t.phases[0].text}</p>
+      <ol>
+        {t.phases.map((p, i) => <li><button type="button" data-go={phases[i].from}><b>{p.days}</b><span>{p.name}</span></button></li>)}
+      </ol>
+    </div>
+    <p class="help">{t.hint}</p>
+  </div>
+</section>
+
+<style>
+  .month { position: relative; background: var(--night); color: var(--cream); overflow: hidden; }
+  .inner { max-width: 1360px; margin: auto; padding: clamp(28px, 3vw, 48px) var(--m) clamp(90px, 9vw, 140px); display: grid; grid-template: 'dial title' auto 'dial now' 1fr 'help now' auto / minmax(0, 1.12fr) minmax(0, 1fr); gap: 26px clamp(32px, 6vw, 96px); }
+  .h2 { grid-area: title; padding-top: 26px; }
+  .dial { grid-area: dial; position: relative; width: min(100%, 660px); aspect-ratio: 1; border-radius: 50%; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; container-type: inline-size; justify-self: center; align-self: center; }
+  .dial:active { cursor: grabbing; }
+  .dial:focus-visible { border-radius: 50%; outline-color: var(--yolk); }
+  .light { position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(from calc(var(--turn, 0deg) - 21deg), var(--yolk) 42deg, transparent 0); }
+  .day { position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform: rotate(var(--a)) translateX(43.5cqw) rotate(calc(-1 * var(--a))); }
+  .day b { position: absolute; transform: translate(-50%, -50%); font: 400 4.4cqw / 1 var(--display); color: #a9c0d3; transition: color 0.15s, font-size 0.2s; }
+  .day.lit b { color: var(--night); }
+  .day.on b { font-size: 9.4cqw; }
+  .dial :global(.top) { position: absolute; left: 50%; top: 50%; width: 86%; height: auto; translate: -50% -50%; rotate: calc(var(--turn, 0deg) + 90deg); pointer-events: none; }
+  .now { grid-area: now; }
+  .which { font-size: 22px; font-weight: 700; color: var(--yolk); }
+  .now h3 { font-size: clamp(38px, 4.2vw, 64px); margin: 4px 0 12px; }
+  .what { font-size: 21px; min-height: 3em; max-width: 24em; }
+  ol { margin-top: 26px; }
+  li button { display: flex; gap: 18px; width: 100%; padding: 13px 0; text-align: left; font-size: 19px; border-top: 2px solid #26435c; }
+  li button b { width: 6.2em; flex: none; font-weight: 700; color: #a9c0d3; }
+  li button span { font-weight: 650; }
+  li button:hover span { text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 2px; }
+  li button[aria-current] b, li button[aria-current] span { color: var(--yolk); }
+  .help { grid-area: help; text-align: center; color: #a9c0d3; font-weight: 600; }
+  @media (max-width: 820px) {
+    .inner { grid-template: 'title' 'dial' 'help' 'now' / minmax(0, 1fr); gap: 20px; }
+    .help { font-size: 16px; margin-top: -8px; }
+    .dial { width: 100%; }
+    .day b { font-size: 4.9cqw; }
+    .day.on b { font-size: 11cqw; }
+  }
+</style>
+
+<script>
+  import { DAYS, cupsLeft, phaseOf, phases } from '../data/month';
+  import { still } from '../scripts/beam';
+
+  const root = document.querySelector<HTMLElement>('[data-month]')!;
+  const dial = root.querySelector<HTMLElement>('.dial')!;
+  const marks = [...root.querySelectorAll<HTMLElement>('.day')];
+  const buttons = [...root.querySelectorAll<HTMLButtonElement>('[data-go]')];
+  const which = root.querySelector('[data-which]')!;
+  const name = root.querySelector('[data-name]')!;
+  const what = root.querySelector('[data-what]')!;
+  const copy: { name: string; text: string; last?: string }[] = JSON.parse(root.dataset.phases!);
+  const STEP = 360 / DAYS;
+  let turn = 0; // grados acumulados: así el haz nunca da la vuelta por el lado largo
+  let goal = 0;
+  let frame = 0;
+  let day = 0;
+
+  const show = (d: number) => {
+    if (d === day) return;
+    day = d;
+    const i = phaseOf(d);
+    const label = root.dataset.dayLabel!.replace('{n}', String(d));
+    which.textContent = label;
+    name.textContent = copy[i].name;
+    what.textContent = d === phases[2].to ? copy[i].last! : copy[i].text.replace('{n}', String(cupsLeft(d)));
+    dial.setAttribute('aria-valuenow', String(d));
+    dial.setAttribute('aria-valuetext', `${label}: ${copy[i].name}`);
+    buttons.forEach((b, k) => (k === i ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current')));
+  };
+  const paint = () => {
+    dial.style.setProperty('--turn', `${turn.toFixed(2)}deg`);
+    const at = (((turn / STEP) % DAYS) + DAYS) % DAYS;
+    show((Math.round(at) % DAYS) + 1);
+    marks.forEach((m, i) => {
+      const far = Math.abs(((i - at + DAYS * 1.5) % DAYS) - DAYS / 2);
+      m.classList.toggle('lit', far < 1.6);
+      m.classList.toggle('on', i + 1 === day);
+    });
+  };
+  const run = () => {
+    const d = goal - turn;
+    turn = still.matches || Math.abs(d) < 0.1 ? goal : turn + d * 0.14;
+    paint();
+    frame = turn === goal ? 0 : requestAnimationFrame(run);
+  };
+  /** Lleva el haz a un ángulo por el camino más corto. */
+  const aim = (deg: number) => {
+    goal = turn + ((((deg - turn) % 360) + 540) % 360) - 180;
+    if (!frame) frame = requestAnimationFrame(run);
+  };
+  const toDay = (d: number) => aim((((d - 1 + DAYS) % DAYS) * 360) / DAYS);
+  const angleOf = (e: PointerEvent) => {
+    const r = dial.getBoundingClientRect();
+    return (Math.atan2(e.clientY - r.top - r.height / 2, e.clientX - r.left - r.width / 2) * 180) / Math.PI + 90;
+  };
+
+  let holding = false;
+  dial.addEventListener('pointerdown', (e) => {
+    holding = true;
+    if (e.pointerType === 'mouse') dial.setPointerCapture(e.pointerId);
+    aim(angleOf(e));
+  });
+  dial.addEventListener('pointermove', (e) => holding && aim(angleOf(e)));
+  const drop = () => {
+    if (!holding) return;
+    holding = false;
+    aim(Math.round(goal / STEP) * STEP);
+  };
+  dial.addEventListener('pointerup', drop);
+  dial.addEventListener('pointercancel', drop);
+  dial.addEventListener('keydown', (e) => {
+    const move: Record<string, number> = { ArrowRight: day + 1, ArrowUp: day + 1, ArrowLeft: day - 1, ArrowDown: day - 1, Home: 1, End: DAYS, PageUp: day + 5, PageDown: day - 5 };
+    if (!(e.key in move)) return;
+    e.preventDefault();
+    toDay((((move[e.key] - 1) % DAYS) + DAYS) % DAYS + 1);
+  });
+  buttons.forEach((b) => b.addEventListener('click', () => toDay(Number(b.dataset.go))));
+
+  // Al llegar, el haz da una vuelta al mes y se para en el día 1.
+  if (!still.matches) {
+    turn = -150;
+    new IntersectionObserver((entries, io) => {
+      if (!entries.some((e) => e.isIntersecting)) return;
+      io.disconnect();
+      goal = 0;
+      if (!frame) frame = requestAnimationFrame(run);
+    }, { threshold: 0.45 }).observe(dial);
+  }
+  paint();
+</script>
