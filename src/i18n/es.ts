@@ -1,357 +1,210 @@
-import { priceLabel } from '../data/plan';
+import { priceIn } from '../data/plan';
 
-export type Dictionary = {
-  meta: { title: string; description: string; ogImageAlt: string };
-  a11y: { skipToContent: string };
-  header: {
-    homeLabel: string;
-    navLabel: string;
-    langLabel: string;
-    langNames: { es: string; en: string };
-    links: { how: string; coffees: string; plan: string; faq: string };
-    cta: string;
-  };
-  hero: {
-    batch: string;
-    titleBefore: string;
-    titleAccent: string;
-    titleAfter: string;
-    text: string;
-    cta: string;
-    secondary: string;
-  };
-  marquee: { items: string[] };
-  about: {
-    eyebrow: string;
-    titleBefore: string;
-    titleAccent: string;
-    text: string;
-    cards: { title: string; text: string }[];
-    batch: { label: string; value: string; text: string };
-  };
-  how: {
-    eyebrow: string;
-    titleBefore: string;
-    titleAccent: string;
-    intro: string;
-    stepLabel: string;
-    steps: { title: string; text: string }[];
-    grinds: string[];
-    roastStages: string[];
-    roastLabel: string;
-    transit: string;
-  };
-  coffees: {
-    eyebrow: string;
-    titleBefore: string;
-    titleAccent: string;
-    text: string;
-    brand: string;
-    profile: { acidity: string; body: string; sweetness: string };
-    scale: string;
-    items: {
-      month: string;
-      name: string;
-      roast: string;
-      text: string;
-      notes: string[];
-    }[];
-  };
-  plan: {
-    eyebrow: string;
-    titleBefore: string;
-    titleAccent: string;
-    features: string[];
-    cardTitle: string;
-    badge: string;
-    perMonth: string;
-    nextRoastLabel: string;
-    nextRoastValue: string;
-    cta: string;
-    demo: string;
-  };
-  faq: {
-    eyebrow: string;
-    titleBefore: string;
-    titleAccent: string;
-    items: { q: string; a: string }[];
-  };
-  finalCta: {
-    titleBefore: string;
-    titleAccent: string;
-    text: string;
-    cta: string;
-    demo: string;
-  };
-  subscribe: {
-    title: string;
-    priceNote: string;
-    demo: string;
-    close: string;
-    closeLabel: string;
-    progress: string;
-    steps: { coffee: string; delivery: string; summary: string };
-    coffeeLegend: string;
-    grindLegend: string;
-    back: string;
-    next: string;
-    choiceError: string;
-    delivery: {
-      name: string;
-      email: string;
-      address: string;
-      postal: string;
-      city: string;
-      required: string;
-      emailInvalid: string;
-      postalInvalid: string;
-    };
-    summary: {
-      coffee: string;
-      grind: string;
-      delivery: string;
-      price: string;
-      priceValue: string;
-      edit: string;
-      editCoffee: string;
-      editDelivery: string;
-      confirm: string;
-      confirming: string;
-    };
-    done: { title: string; text: string; demo: string };
-  };
-  footer: {
-    label: string;
-    brand: string;
-    copyright: string;
-    madeBy: string;
-    demoNote: string;
-  };
-};
+const price = priceIn('es');
 
-export const es: Dictionary = {
+export const es = {
   meta: {
-    title: 'Café Faro · Suscripción de café de especialidad',
+    title: 'Café Faro, café recién tostado cada mes',
     description:
-      'Café de especialidad tostado en pequeños lotes y enviado a tu casa cada mes.',
-    ogImageAlt: 'Logotipo de Café Faro: un faro con su haz de luz ámbar sobre el mar de noche.',
+      'Un café de especialidad distinto cada mes, recién tostado, molido para tu cafetera y en tu puerta en menos de 72 horas.',
+    ogImageAlt:
+      'Una cafetera italiana de rayas rojas y blancas que también es un faro encendido, sobre un mar de café.',
   },
-  a11y: {
-    skipToContent: 'Saltar al contenido',
-  },
+  a11y: { skipToContent: 'Saltar al contenido' },
   header: {
     homeLabel: 'Café Faro, inicio',
     navLabel: 'Principal',
-    langLabel: 'Idioma',
-    langNames: { es: 'Español', en: 'English' },
-    links: {
-      how: 'Cómo funciona',
-      coffees: 'Los cafés',
-      plan: 'El plan',
-      faq: 'Preguntas',
-    },
-    cta: 'Suscribirme',
+    links: { coffees: 'Los cafés', grind: 'Molienda', month: 'Cómo funciona', plan: 'El plan' },
+    langSwitch: 'English',
+    langShort: 'EN',
   },
   hero: {
-    batch: 'Lote 07 · tostando el 1 de diciembre',
-    titleBefore: 'Café recién tostado, con ',
-    titleAccent: 'rumbo fijo',
-    titleAfter: ' a tu taza.',
-    text: 'Cada mes elegimos un café de especialidad, lo tostamos en lotes pequeños y te lo enviamos en menos de 72 horas. Tú solo decides cómo prepararlo.',
-    cta: `Suscribirme por ${priceLabel}/mes`,
-    secondary: 'Ver cómo funciona',
-  },
-  marquee: {
-    items: [
-      'Huila, Colombia',
-      'Sidamo, Etiopía',
-      'Cerrado, Brasil',
-      'Tostado por encargo',
-      'Envío en 72 h',
-      '84+ puntos SCA',
-    ],
-  },
-  about: {
-    eyebrow: '01 — Qué es Café Faro',
-    titleBefore: 'Tostamos poco, ',
-    titleAccent: 'a propósito.',
-    text: 'Somos un tostadero pequeño frente al mar. No guardamos stock: tostamos lo justo para quienes están suscritos, así cada bolsa llega en su mejor momento.',
-    cards: [
-      {
-        title: 'Tostado por encargo',
-        text: 'Tostamos después de cerrar los pedidos del mes, nunca antes.',
-      },
-      {
-        title: 'Origen trazable',
-        text: 'Cada bolsa dice de qué finca viene y quién lo cultivó.',
-      },
-      {
-        title: 'Molido a tu medida',
-        text: 'En grano o molido para espresso, moka, filtro o prensa.',
-      },
-    ],
-    batch: {
-      label: 'LOTES DE',
-      value: '12 kg',
-      text: 'Pequeños para controlar cada tueste de principio a fin.',
-    },
-  },
-  how: {
-    eyebrow: '02 — Cómo funciona',
-    titleBefore: 'Tres pasos y el café ',
-    titleAccent: 'llega solo.',
-    intro:
-      'Te suscribes una vez. Cada mes, el mismo ritual: tostar, empacar y enviar.',
-    stepLabel: 'PASO',
-    steps: [
-      {
-        title: 'Elige tu molienda',
-        text: 'Dinos cómo preparas el café en casa y ajustamos el molido para ese método.',
-      },
-      {
-        title: 'Tostamos tu lote',
-        text: 'La primera semana del mes tostamos el café elegido, curva por curva.',
-      },
-      {
-        title: 'Lo recibes en casa',
-        text: '250 g en tu puerta con una ficha de cata y la receta que mejor le va.',
-      },
-    ],
-    grinds: ['Espresso', 'Moka', 'Filtro', 'Grano'],
-    roastStages: ['GRANO VERDE', 'AROMA', 'TOSTADO'],
-    roastLabel: 'Progreso del tueste: 72 %',
-    transit: 'En camino · menos de 72 h desde el tueste',
+    title: ['Enciende', 'la mañana'],
+    text: 'Café recién tostado, cada mes en tu puerta.',
+    cta: `Suscribirme, ${price} al mes`,
+    towerAlt: 'Una cafetera italiana de rayas rojas y blancas que también es un faro encendido',
+    turnOn: 'Encender el faro',
+    turnOff: 'Apagar el faro',
+    hint: 'Tócame',
   },
   coffees: {
-    eyebrow: '03 — Qué cafés incluye',
-    titleBefore: 'Un origen distinto ',
-    titleAccent: 'cada mes.',
-    text: 'Rotamos entre tres regiones. Todos puntúan 84 o más en la escala SCA.',
-    brand: 'FARO',
-    profile: { acidity: 'Acidez', body: 'Cuerpo', sweetness: 'Dulzor' },
-    scale: 'de 100',
+    title: 'Cada mes, otro puerto',
+    pick: 'Elige un café',
+    notes: 'Sabe a',
+    bagAlt: 'Bolsa de café de {name}',
+    cta: 'Empezar con {name}',
     items: [
       {
-        month: 'ENERO',
-        name: 'Huila, Colombia',
+        when: 'Enero, Colombia',
         roast: 'Tueste medio',
         text: 'Dulce y redondo. Para quien empieza en el café de especialidad.',
         notes: ['Panela', 'Naranja', 'Cacao'],
       },
       {
-        month: 'FEBRERO',
-        name: 'Sidamo, Etiopía',
+        when: 'Febrero, Etiopía',
         roast: 'Tueste claro',
         text: 'Floral y brillante. Luce mejor en filtro o en V60.',
         notes: ['Jazmín', 'Limón', 'Té negro'],
       },
       {
-        month: 'MARZO',
-        name: 'Cerrado, Brasil',
+        when: 'Marzo, Brasil',
         roast: 'Tueste medio-oscuro',
         text: 'Cuerpo denso y poca acidez. Hecho para espresso y moka.',
         notes: ['Avellana', 'Chocolate', 'Caramelo'],
       },
     ],
   },
-  plan: {
-    eyebrow: '04 — El plan',
-    titleBefore: 'Un solo plan. ',
-    titleAccent: 'Sin letra pequeña.',
-    features: [
-      '250 g de café recién tostado cada mes',
-      'Ficha de cata y receta para tu método',
-      'Envío incluido en menos de 72 h',
-      'Pausa o cancela desde tu cuenta, sin coste',
+  grind: {
+    title: 'Molido para tu cafetera',
+    legend: '¿Cómo lo preparas?',
+    fine: 'Más fino',
+    coarse: 'Más grueso',
+    cta: 'Lo quiero así',
+    items: [
+      {
+        name: 'Espresso',
+        text: 'Fino como el azúcar glas, para que el agua tenga que abrirse paso.',
+        recipe: [
+          ['18 g', 'de café'],
+          ['36 g', 'en la taza'],
+          ['28 s', 'de extracción'],
+        ],
+        alt: 'Un portafiltro de rayas rojas y blancas sirviendo un espresso doble',
+      },
+      {
+        name: 'Moka',
+        text: 'Como la sal fina. Llena el filtro sin apretar y apágala cuando empiece a borbotear.',
+        recipe: [
+          ['15 g', 'de café'],
+          ['150 ml', 'de agua'],
+          ['4 min', 'a fuego bajo'],
+        ],
+        alt: 'La cafetera moka de Café Faro, con su linterna encendida',
+      },
+      {
+        name: 'Filtro',
+        text: 'Como la arena de playa. Moja el papel antes y vierte en círculos, sin prisa.',
+        recipe: [
+          ['15 g', 'de café'],
+          ['250 ml', 'de agua'],
+          ['3 min', 'de goteo'],
+        ],
+        alt: 'Un cono de filtro de rayas rojas y blancas sobre una jarra de vidrio con café',
+      },
+      {
+        name: 'En grano',
+        text: 'Entero, para molerlo tú justo antes. Es como más tiempo guarda el aroma.',
+        recipe: [
+          ['250 g', 'enteros'],
+          ['30 días', 'en su mejor momento'],
+          ['0', 'prisas'],
+        ],
+        alt: 'Un molinillo de manivela de rayas rojas y blancas, lleno de granos de café',
+      },
     ],
-    cardTitle: 'Suscripción Faro',
-    badge: 'Mensual',
-    perMonth: '/ mes',
-    nextRoastLabel: 'Próximo tueste',
-    nextRoastValue: '01 DIC',
-    cta: 'Suscribirme ahora',
-    demo: 'Demo: este botón no realiza cobros ni guarda datos.',
+  },
+  month: {
+    title: 'Un mes en el faro',
+    dial: 'Día del mes',
+    day: 'Día {n}',
+    hint: 'Gira la luz para pasar los días',
+    phases: [
+      { days: '1 y 2', name: 'Tostamos tu lote', text: 'Doce kilos por tanda, y ninguno de más. Aquí no hay almacén.' },
+      { days: '3 y 4', name: 'Va de camino', text: 'Sale recién molido y llega a tu puerta en menos de 72 horas.' },
+      { days: '5 al 24', name: 'Te lo tomas', text: 'Quedan unas {n} tazas de filtro en la bolsa.', last: 'Queda la última taza. Que no te pille sin café.' },
+      { days: '25 al 28', name: 'Cambias o pausas', text: 'Otra molienda, otra dirección o un mes de descanso. Un clic, sin coste.' },
+      { days: '29 y 30', name: 'Contamos bolsas', text: 'Cerramos los pedidos y pesamos justo ese café. Vuelta a empezar.' },
+    ],
+  },
+  plan: {
+    title: 'Un solo plan',
+    price,
+    period: 'al mes, con el envío incluido',
+    features: [
+      'Una bolsa de 250 g recién tostada',
+      'Molida para tu cafetera, o en grano',
+      'Ficha de cata con la receta que mejor le va',
+      'Pausa o cancela cuando quieras, sin coste',
+    ],
+    cta: 'Suscribirme',
+    demo: 'Café Faro es una marca inventada: aquí no se cobra nada ni se guardan tus datos.',
+    boxAlt: 'Una caja a rayas abierta con una bolsa de café Huila y su ficha de cata',
   },
   faq: {
-    eyebrow: '05 — Preguntas frecuentes',
-    titleBefore: 'Lo que suelen ',
-    titleAccent: 'preguntarnos.',
+    title: 'Antes de zarpar',
     items: [
       {
         q: '¿Cuándo llega mi primera bolsa?',
-        a: 'Tostamos la primera semana de cada mes y enviamos al terminar. Recibirás tu café en menos de 72 horas desde el tueste.',
+        a: 'Tostamos los días 1 y 2 de cada mes y enviamos al terminar. La tendrás en casa en menos de 72 horas desde el tueste.',
       },
       {
         q: '¿Puedo cambiar la molienda?',
-        a: 'Sí. Puedes elegir espresso, moka, filtro o grano entero y cambiarlo antes de cada tueste.',
+        a: 'Sí, todos los meses. Elige espresso, moka, filtro o grano entero antes del día 28 y el siguiente lote sale ya así.',
       },
       {
         q: '¿Cómo pauso o cancelo?',
-        a: 'Desde tu cuenta, en un clic y sin coste. Si cancelas antes del cierre de pedidos, no se tuesta tu lote.',
+        a: 'Desde tu cuenta, en un clic y sin coste. Si lo haces antes del día 28, tu lote de ese mes no se tuesta.',
       },
       {
-        q: '¿Cuánto café incluye cada envío?',
-        a: 'Una bolsa de 250 g, suficiente para unas 14 tazas de filtro o unos 12 espressos dobles.',
+        q: '¿Para cuántas tazas da una bolsa?',
+        a: 'Con 250 g salen unas 16 tazas de filtro o unos 13 espressos dobles.',
       },
       {
-        q: '¿Esto es una tienda real?',
-        a: 'No. Café Faro es una marca ficticia creada como demo de portfolio: no hay cobros, pedidos ni datos guardados.',
+        q: '¿Esto es una tienda de verdad?',
+        a: 'No. Café Faro es una marca ficticia, creada como proyecto de portfolio: no hay cobros, pedidos ni datos guardados.',
       },
     ],
   },
-  finalCta: {
-    titleBefore: 'Tu próxima taza ya tiene ',
-    titleAccent: 'rumbo.',
-    text: 'Suscríbete hoy y recibe el lote de diciembre recién tostado.',
-    cta: `Suscribirme por ${priceLabel}/mes`,
-    demo: 'Demo: este botón no realiza cobros ni guarda datos.',
+  closing: {
+    title: ['Hasta', 'mañana'],
+    text: 'El próximo lote se tuesta el día 1.',
+    cta: 'Guardar mi bolsa',
   },
   subscribe: {
-    title: 'Suscripción Faro',
-    priceNote: `${priceLabel} al mes · 250 g de café recién tostado`,
-    demo: 'Demo: no se realiza ningún cobro ni se guardan datos.',
-    close: 'Cerrar',
-    closeLabel: 'Cerrar el diálogo de suscripción',
+    title: 'Suscripción a Café Faro',
+    closeLabel: 'Cerrar la suscripción',
     progress: 'Paso {n} de {total}',
-    steps: { coffee: 'Tu café', delivery: 'Datos de entrega', summary: 'Resumen' },
-    coffeeLegend: 'Elige tu café',
-    grindLegend: 'Elige tu molienda',
+    steps: { coffee: '¿Con cuál empiezas?', delivery: '¿Dónde lo dejamos?', summary: '¿Todo bien?' },
+    coffeeNote: 'Después, cada mes te toca el siguiente.',
+    coffeeLegend: 'Primer café',
+    grindLegend: 'Molienda',
     back: 'Atrás',
     next: 'Siguiente',
-    choiceError: 'Elige un café y una molienda para continuar.',
+    choiceError: 'Elige un café y una molienda para seguir.',
     delivery: {
       name: 'Nombre y apellidos',
-      email: 'Correo electrónico',
+      email: 'Correo',
       address: 'Dirección',
       postal: 'Código postal',
       city: 'Ciudad',
-      required: 'Este campo es obligatorio.',
-      emailInvalid: 'Escribe un correo válido, por ejemplo nombre@correo.com.',
-      postalInvalid: 'El código postal debe tener entre 4 y 10 letras o números.',
+      required: 'Falta este dato.',
+      emailInvalid: 'Escribe un correo completo, como nombre@correo.com.',
+      postalInvalid: 'El código postal lleva entre 4 y 10 letras o números.',
     },
     summary: {
       coffee: 'Café',
-      grind: 'Molienda',
       delivery: 'Entrega',
       price: 'Precio',
-      priceValue: `${priceLabel} al mes`,
-      edit: 'Editar',
-      editCoffee: 'Editar café y molienda',
-      editDelivery: 'Editar datos de entrega',
-      confirm: 'Confirmar suscripción',
-      confirming: 'Confirmando…',
+      priceValue: `${price} al mes, con el envío incluido`,
+      edit: 'Cambiar',
+      editCoffee: 'Cambiar café y molienda',
+      editDelivery: 'Cambiar datos de entrega',
+      confirm: 'Confirmar',
+      confirming: 'Encendiendo…',
     },
+    demo: 'Es una demostración: no se cobra nada ni se guardan tus datos.',
     done: {
-      title: '¡Gracias, {name}!',
-      text: 'Tu suscripción Faro está lista… en esta demo.',
-      demo: 'Es una simulación: no se ha realizado ningún cobro ni se ha guardado ningún dato.',
+      title: 'Ya es de día, {name}',
+      text: 'Tu primera bolsa de {coffee} se tostaría el día 1.',
+      demo: 'Era una demostración: no se ha cobrado nada ni se ha guardado ningún dato.',
+      close: 'Volver al faro',
     },
   },
   footer: {
-    label: 'Pie de página',
-    brand: 'FARO',
-    copyright: 'Café Faro, marca ficticia.',
-    madeBy: 'Diseño y desarrollo por',
-    demoNote: 'Proyecto de portfolio, sin fines comerciales.',
+    note: 'Marca ficticia. Proyecto de portfolio, sin fines comerciales.',
+    madeBy: 'Diseño y desarrollo:',
   },
 };
+
+// El inglés se tipa con esta forma: si falta una clave, el proyecto no compila.
+export type Dictionary = typeof es;

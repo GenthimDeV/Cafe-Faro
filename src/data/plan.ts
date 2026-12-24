@@ -1,9 +1,8 @@
-// Precio y moneda del plan: único sitio donde se definen.
-// PENDIENTE (brief): precio y moneda definitivos.
-export const plan = {
-  price: 18,
-  currency: '$',
-} as const;
+import type { Locale } from '../i18n';
 
-/** "18 $" — formato usado en la tarjeta del plan. */
-export const priceLabel = `${plan.price} ${plan.currency}`;
+// Precio del plan: único sitio donde se define. Los diccionarios lo piden ya con formato.
+export const plan = { price: 18, currency: '$', grams: 250 } as const;
+
+/** «18 $» en español y «$18» en inglés. */
+export const priceIn = (lang: Locale) =>
+  lang === 'es' ? `${plan.price} ${plan.currency}` : `${plan.currency}${plan.price}`;

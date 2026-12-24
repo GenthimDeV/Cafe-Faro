@@ -1,22 +1,22 @@
 import type { Locale } from '../i18n';
 
-export type AnchorKey = 'top' | 'content' | 'how' | 'coffees' | 'plan' | 'faq';
+export type AnchorKey = 'content' | 'coffees' | 'grind' | 'month' | 'plan' | 'faq';
 
-// Anclas (URL con #) en el idioma de cada versión.
+// Anclas en el idioma de cada versión.
 export const anchors: Record<Locale, Record<AnchorKey, string>> = {
   es: {
-    top: 'inicio',
     content: 'contenido',
-    how: 'como-funciona',
     coffees: 'cafes',
+    grind: 'molienda',
+    month: 'como-funciona',
     plan: 'plan',
     faq: 'preguntas',
   },
   en: {
-    top: 'top',
     content: 'content',
-    how: 'how-it-works',
     coffees: 'coffees',
+    grind: 'grind',
+    month: 'how-it-works',
     plan: 'plan',
     faq: 'faq',
   },

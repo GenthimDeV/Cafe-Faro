@@ -1,6 +1,5 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
-import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
   site: 'https://cafe-faro.pages.dev',
@@ -14,8 +13,5 @@ export default defineConfig({
       prefixDefaultLocale: true,
       redirectToDefaultLocale: true,
     },
-  },
-  vite: {
-    plugins: [tailwindcss()],
   },
 });
