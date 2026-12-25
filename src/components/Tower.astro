@@ -12,7 +12,8 @@ interface Props { t: Dictionary['hero']; title: string[]; level: 1 | 2; id?: str
 const { t, title, level, id, eager } = Astro.props;
 const Title = `h${level}` as 'h1';
 const loading: 'eager' | 'lazy' = eager ? 'eager' : 'lazy';
-const towerSizes = '(max-width: 820px) min(94vw, 42svh), 55svh';
+// En el móvil, solo con vw: al leer la página por adelantado, el navegador aún no sabe cuánto mide svh y bajaba dos tamaños.
+const towerSizes = '(max-width: 820px) 78vw, 55svh';
 const common = { formats: ['avif' as const], fallbackFormat: 'webp' as const, loading, decoding: 'async' as const };
 ---
 <div class="layer night" aria-hidden="true">
