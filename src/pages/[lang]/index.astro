@@ -27,3 +27,11 @@ const t = useTranslations(lang);
   <Closing t={t.closing} hero={t.hero} header={t.header} footer={t.footer} lang={lang} />
   <SubscribeDialog t={t.subscribe} bagAlt={t.coffees.bagAlt} grindNames={t.grind.items.map((g) => g.name)} />
 </BaseLayout>
+
+<script>
+  // Las secciones que usan la luz van juntas: el guion cabe dentro de la página y no espera a otra descarga.
+  import '../../scripts/hero';
+  import '../../scripts/closing';
+  import '../../scripts/month';
+  import '../../scripts/subscribe';
+</script>

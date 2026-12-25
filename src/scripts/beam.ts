@@ -53,8 +53,8 @@ export class Beam {
     this.day = scene.querySelector('[data-day]')!;
     this.lamp = scene.querySelector('[data-lamp]')!;
     this.aim = rest();
-    this.measure();
-    new ResizeObserver(() => this.measure()).observe(scene);
+    new ResizeObserver(() => this.paint()).observe(scene);
+    this.paint();
 
     this.lamp.addEventListener('click', () => {
       if (this.dragged) return;
@@ -85,12 +85,12 @@ export class Beam {
     else this.to({ angle: this.aim.angle, width: DAY }, 900);
   }
 
-  /** Da una vuelta y se queda alumbrando el titular. */
+  /** Da una vuelta entera y vuelve a alumbrar el titular. */
   sweep() {
     const rest = this.rest();
     if (still.matches || this.lit) return;
-    this.aim = { angle: rest.angle + 170, width: rest.width };
-    this.to(rest, 2200);
+    this.aim = { angle: rest.angle + 360, width: rest.width };
+    this.to(rest, 2800);
   }
 
   set(aim: Aim) {
@@ -114,13 +114,6 @@ export class Beam {
       if (k < 1) this.frame = requestAnimationFrame(step);
     };
     step();
-  }
-
-  private measure() {
-    const [x, y] = lampOf(this.scene);
-    this.scene.style.setProperty('--lx', `${x}px`);
-    this.scene.style.setProperty('--ly', `${y}px`);
-    this.paint();
   }
 
   private paint() {

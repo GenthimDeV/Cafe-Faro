@@ -1,5 +1,5 @@
 ---
-import { Picture } from 'astro:assets';
+import Photo from './Photo.astro';
 import Wave from './Wave.astro';
 import { anchors } from '../data/anchors';
 import { coffees } from '../data/coffees';
@@ -16,7 +16,7 @@ const vars = (c: (typeof coffees)[number]) => `--ground:${c.colors.ground};--lig
     <h2 class="h2" id="t-coffees">{t.title}</h2>
     <div class="bags">
       {items.map((c, i) => (
-        <Picture src={c.image} alt={t.bagAlt.replace('{name}', c.name)} formats={['avif']} fallbackFormat="webp" widths={[420, 640, 760]} sizes="(max-width: 820px) 380px, 34vw" quality={62} class:list={['bag', { on: i === 0 }]} />
+        <Photo src={c.image} alt={t.bagAlt.replace('{name}', c.name)} formats={['avif']} fallbackFormat="webp" widths={[420, 640, 760]} sizes="(max-width: 820px) 380px, 34vw" quality={62} class:list={['bag', { on: i === 0 }]} fetchpriority={i === 0 ? 'auto' : 'low'} />
       ))}
     </div>
     <div class="pick" role="group" aria-label={t.pick}>

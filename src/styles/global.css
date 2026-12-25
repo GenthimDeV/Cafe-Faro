@@ -10,7 +10,7 @@
   --sea: #1f0f08;
   --m: clamp(20px, 5vw, 72px);
   --display: Caprasimo, Georgia, serif;
-  --text: 'Bricolage Grotesque Variable', system-ui, sans-serif;
+  --text: 'Bricolage Grotesque', system-ui, sans-serif;
   /* Alto de pantalla: los navegadores sin svh ni dvh usan vh. */
   --svh: 1vh;
   --dvh: 1vh;
@@ -22,6 +22,8 @@
 html { background: var(--night); -webkit-text-size-adjust: 100%; }
 body { font: 500 18px/1.45 var(--text); color: var(--night); overflow-x: clip; }
 img { display: block; }
+/* La miniatura de Photo.astro, hasta que llega la buena. */
+.js [data-tiny] { background: var(--tiny) center / contain no-repeat; object-position: -9999px 0; }
 picture { display: contents; }
 source { display: none; }
 button, a, input { font: inherit; color: inherit; }

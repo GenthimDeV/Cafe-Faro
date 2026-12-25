@@ -7,7 +7,8 @@ export default defineConfig({
   // CSS en línea: evita la hoja bloqueante de render (pesa < 10 KB).
   build: { inlineStylesheets: 'always' },
   // Hay teléfonos que no se actualizan desde 2020: el CSS se traduce para ellos.
-  vite: { build: { cssTarget: ['chrome83', 'safari13.1'] } },
+  // Los guiones, también dentro: juntos pesan menos de 12 KB.
+  vite: { build: { cssTarget: ['chrome83', 'safari13.1'], assetsInlineLimit: 12000 } },
   i18n: {
     locales: ['es', 'en'],
     defaultLocale: 'es',

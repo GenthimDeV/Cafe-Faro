@@ -36,7 +36,7 @@ src/
 ├── components/   una sección por archivo; Tower.astro es la escena que comparten portada y cierre
 ├── data/         precio, cafés, moliendas, fases del mes y anclas
 ├── i18n/         textos en español e inglés
-├── scripts/      beam.ts, la luz del faro
+├── scripts/      beam.ts, la luz del faro, y las secciones que la usan
 └── pages/        /es/ y /en/ salen de la misma página
 ```
 
@@ -46,10 +46,11 @@ src/
 
 ### Decisiones
 
-- **Peso:** la portada baja unos 200 KB en el móvil y unos 280 KB en el ordenador, con las dos escenas y las tipografías incluidas. El resto de imágenes se piden al acercarse.
+- **Peso:** la portada baja unos 200 KB, con las dos escenas y las tipografías incluidas. El resto de imágenes se piden al acercarse.
+- **Conexiones lentas:** nada se ve a medias. Cada foto enseña una miniatura borrosa hasta que está entera; el haz ya sale en su sitio con el primer trazo, porque su posición la calcula el CSS, y el texto aparece de una vez con sus letras, que van dentro de la página.
 - **Accesibilidad:** el calendario es un control deslizante que se maneja con las flechas; las moliendas son botones de opción nativos; la suscripción usa `<dialog>`, con errores enlazados a su campo. axe no encuentra fallos en la página.
 - **Movimiento:** con `prefers-reduced-motion` la luz aparece ya en su sitio y nada se mueve solo.
-- **Sin JavaScript** la página se lee entera, de noche, y los enlaces siguen funcionando.
+- **Sin JavaScript** la página se lee entera y los enlaces siguen funcionando.
 
 ## Ponerlo en marcha
 

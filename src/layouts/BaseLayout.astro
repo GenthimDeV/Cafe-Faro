@@ -1,8 +1,4 @@
 ---
-import '@fontsource/caprasimo/latin-400.css';
-import '@fontsource-variable/bricolage-grotesque/wght.css';
-import display from '@fontsource/caprasimo/files/caprasimo-latin-400-normal.woff2?url';
-import text from '@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wght-normal.woff2?url';
 import '../styles/global.css';
 import { anchors } from '../data/anchors';
 import { site } from '../data/site';
@@ -36,9 +32,14 @@ const otherLocales = locales.filter((l) => l !== lang);
     <link rel="canonical" href={abs(lang)} />
     {locales.map((l) => <link rel="alternate" hreflang={l} href={abs(l)} />)}
     <link rel="alternate" hreflang="x-default" href={abs(defaultLocale)} />
-    <link rel="preload" href={display} as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href={text} as="font" type="font/woff2" crossorigin />
     <meta name="theme-color" content="#0b1c2c" />
+    <script is:inline>
+      // Cada foto cambia su miniatura por la buena de una vez, cuando ya está entera.
+      document.documentElement.className = 'js';
+      document.addEventListener('load', ({ target: img }) => {
+        if (img.tagName === 'IMG') img.decode().catch(() => {}).then(() => img.removeAttribute('data-tiny'));
+      }, true);
+    </script>
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Café Faro" />
     <meta property="og:title" content={title} />
