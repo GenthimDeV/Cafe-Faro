@@ -37,8 +37,8 @@ const links = [
 </header>
 
 <style>
-  .hero { height: 100svh; min-height: 640px; max-height: 1000px; --fh: min(88svh, 880px); --fx: 69%; --fb: -3.5svh; --tt: min(10.6vw, 23svh, 166px); --ty: max(96px, min(38.2svh, 382px) - var(--tt) * 0.94); }
-  .hero[data-lang='en'] { --tt: min(8.5vw, 20svh, 134px); }
+  .hero { height: calc(var(--svh) * 100); min-height: 640px; max-height: 1000px; --fh: min(var(--svh) * 88, 880px); --fx: 69%; --fb: calc(var(--svh) * -3.5); --tt: min(10.6vw, var(--svh) * 23, 166px); --ty: max(96px, min(var(--svh) * 38.2, 382px) - var(--tt) * 0.94); }
+  .hero[data-lang='en'] { --tt: min(8.5vw, var(--svh) * 20, 134px); }
   .bar { position: absolute; inset: 0 0 auto; display: flex; align-items: center; justify-content: space-between; padding: 18px var(--m); }
   .logo { display: inline-flex; align-items: center; gap: 10px; font: 400 27px/1 var(--display); }
   .links { display: flex; gap: 30px; font-weight: 650; }
@@ -52,10 +52,10 @@ const links = [
   .hint { position: absolute; z-index: 4; left: var(--lx, -200px); top: var(--ly); transform: translate(calc(var(--fh) * 0.145), -50%); padding: 7px 14px; border-radius: 99px; background: rgb(11 28 44 / 0.86); color: var(--cream); font-weight: 700; font-size: 16px; white-space: nowrap; pointer-events: none; transition: opacity 0.3s; }
   /* Tableta: el faro baja y deja el titular libre. */
   @media (min-width: 560px) and (max-width: 820px) {
-    .hero.hero { --fh: min(60svh, 620px); --fb: 96px; }
+    .hero.hero { --fh: min(var(--svh) * 60, 620px); --fb: 96px; }
   }
   @media (max-width: 820px) {
-    .hero { --fh: min(66svh, 150vw); --fx: 58%; --fb: 9svh; --ty: 84px; --tt: clamp(52px, 17vw, 112px); }
+    .hero { --fh: min(var(--svh) * 66, 150vw); --fx: 58%; --fb: calc(var(--svh) * 9); --ty: 84px; --tt: clamp(52px, 17vw, 112px); }
     .hero[data-lang='en'] { --tt: clamp(46px, 14.6vw, 98px); }
     .links > :not(.long) { display: none; }
     .hero :global(.sea) { bottom: 112px; }

@@ -64,9 +64,10 @@ const wordSize = (word: string) => {
   .inner { position: relative; max-width: 1440px; margin: auto; padding: clamp(40px, 5vw, 72px) var(--m) clamp(90px, 9vw, 140px); display: grid; grid-template: 'title title title' auto 'text pots numbers' auto 'scale scale scale' auto / 1fr minmax(380px, 1.5fr) 1fr; gap: 8px 32px; }
   .h2 { grid-area: title; position: relative; z-index: 2; }
   .words { position: absolute; inset: 0; pointer-events: none; color: #fff; }
-  .words span { position: absolute; left: 50%; top: clamp(165px, min(17.5vw, 27svh), 262px); font-size: calc(var(--w) * min(1vw, 15px)); line-height: 0.8; white-space: nowrap; opacity: 0; transform: translate(-50%, 40px); transition: opacity 0.35s, transform 0.6s cubic-bezier(0.2, 0.9, 0.25, 1); }
+  .words span { position: absolute; left: 50%; top: clamp(165px, min(17.5vw, var(--svh) * 27), 262px); font-size: calc(var(--w) * min(1vw, 15px)); line-height: 0.8; white-space: nowrap; opacity: 0; transform: translate(-50%, 40px); transition: opacity 0.35s, transform 0.6s cubic-bezier(0.2, 0.9, 0.25, 1); }
   .words .on { opacity: 1; transform: translate(-50%, 0); }
-  .pots { grid-area: pots; position: relative; width: 100%; max-width: min(480px, max(320px, 68svh * 0.833)); margin: auto; aspect-ratio: 900 / 1080; }
+  .pots { grid-area: pots; position: relative; width: 100%; max-width: min(480px, max(320px, var(--svh) * 68 * 0.833)); margin: auto; }
+  .pots::before { content: ''; display: block; padding-top: 120%; }
   .pots :global(.pot) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0; transform: translateY(8%) rotate(-7deg) scale(0.9); transition: transform 0.6s cubic-bezier(0.2, 0.9, 0.25, 1.05), opacity 0.3s; }
   .pots :global(.pot.on) { opacity: 1; transform: none; }
   .text { grid-area: text; align-self: end; position: relative; z-index: 2; padding-bottom: 20px; }
@@ -75,7 +76,7 @@ const wordSize = (word: string) => {
   dl { display: grid; gap: 6px; }
   dl div { display: flex; flex-direction: column-reverse; }
   dt { font-weight: 650; font-size: 19px; }
-  dd { font-size: clamp(36px, min(3.6vw, 6svh), 54px); }
+  dd { font-size: clamp(36px, min(3.6vw, var(--svh) * 6), 54px); }
   .scale { grid-area: scale; }
   canvas { display: block; width: 100%; height: 76px; }
   .stops { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }

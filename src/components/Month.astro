@@ -34,15 +34,16 @@ const days = Array.from({ length: DAYS }, (_, i) => i + 1);
   .month { position: relative; background: var(--night); color: var(--cream); overflow: hidden; }
   .inner { max-width: 1360px; margin: auto; padding: clamp(28px, 3vw, 48px) var(--m) clamp(90px, 9vw, 140px); display: grid; grid-template: 'dial title' auto 'dial now' 1fr 'help now' auto / minmax(0, 1.12fr) minmax(0, 1fr); gap: 26px clamp(32px, 6vw, 96px); }
   .h2 { grid-area: title; padding-top: 26px; }
-  .dial { grid-area: dial; position: relative; width: min(100%, 660px, max(420px, 86svh)); aspect-ratio: 1; border-radius: 50%; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; container-type: inline-size; justify-self: center; align-self: center; }
+  .dial { grid-area: dial; position: relative; width: min(100%, 660px, max(420px, var(--svh) * 86)); border-radius: 50%; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; container-type: inline-size; justify-self: center; align-self: center; --cq: 6.6px; }
+  .dial::before { content: ''; display: block; padding-top: 100%; }
   .dial:active { cursor: grabbing; }
   .dial:focus-visible { border-radius: 50%; outline-color: var(--yolk); }
   .light { position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(from calc(var(--turn, 0deg) - 21deg), var(--yolk) 42deg, transparent 0); }
-  .day { position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform: rotate(var(--a)) translateX(43.5cqw) rotate(calc(-1 * var(--a))); }
-  .day b { position: absolute; transform: translate(-50%, -50%); font: 400 4.4cqw / 1 var(--display); color: #a9c0d3; transition: color 0.15s, font-size 0.2s; }
+  .day { position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform: rotate(var(--a)) translateX(calc(var(--cq) * 43.5)) rotate(calc(-1 * var(--a))); }
+  .day b { position: absolute; transform: translate(-50%, -50%); font: 400 calc(var(--cq) * 4.4) / 1 var(--display); color: #a9c0d3; transition: color 0.15s, font-size 0.2s; }
   .day.lit b { color: var(--night); }
-  .day.on b { font-size: 9.4cqw; }
-  .dial :global(.top) { position: absolute; left: 50%; top: 50%; width: 86%; height: auto; translate: -50% -50%; rotate: calc(var(--turn, 0deg) + 90deg); pointer-events: none; }
+  .day.on b { font-size: calc(var(--cq) * 9.4); }
+  .dial :global(.top) { position: absolute; left: 50%; top: 50%; width: 86%; height: auto; transform: translate(-50%, -50%) rotate(calc(var(--turn, 0deg) + 90deg)); pointer-events: none; }
   .now { grid-area: now; }
   .which { font-size: 22px; font-weight: 700; color: var(--yolk); }
   .now h3 { font-size: clamp(38px, 4.2vw, 64px); margin: 4px 0 12px; }
@@ -57,10 +58,12 @@ const days = Array.from({ length: DAYS }, (_, i) => i + 1);
   @media (max-width: 820px) {
     .inner { grid-template: 'title' 'dial' 'help' 'now' / minmax(0, 1fr); gap: 20px; }
     .help { font-size: 16px; margin-top: -8px; }
-    .dial { width: 100%; }
-    .day b { font-size: 4.9cqw; }
-    .day.on b { font-size: 11cqw; }
+    .dial { width: 100%; --cq: 0.9vw; }
+    .day b { font-size: calc(var(--cq) * 4.9); }
+    .day.on b { font-size: calc(var(--cq) * 11); }
   }
+  /* Cada medida es un tanto por ciento del dial; arriba queda la aproximación para los navegadores sin cqw. */
+  @supports (width: 1cqw) { .dial { --cq: 1cqw; } }
 </style>
 
 <script>

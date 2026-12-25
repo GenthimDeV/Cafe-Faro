@@ -23,17 +23,17 @@ const other = locales.find((l) => l !== lang)!;
 </footer>
 
 <style>
-  .closing { height: 100svh; min-height: 620px; max-height: 980px; --fh: min(82svh, 820px); --fx: 26%; --fb: -4svh; --tx: 45%; --tt: min(12vw, 26svh, 190px); --ty: max(84px, min(43.1svh, 410px) - var(--tt) * 0.94); }
-  .closing[data-lang='en'] { --tt: min(10vw, 24svh, 164px); }
+  .closing { height: calc(var(--svh) * 100); min-height: 620px; max-height: 980px; --fh: min(var(--svh) * 82, 820px); --fx: 26%; --fb: calc(var(--svh) * -4); --tx: 45%; --tt: min(12vw, var(--svh) * 26, 190px); --ty: max(84px, min(var(--svh) * 43.1, 410px) - var(--tt) * 0.94); }
+  .closing[data-lang='en'] { --tt: min(10vw, var(--svh) * 24, 164px); }
   .call { position: absolute; z-index: 5; left: 45%; bottom: clamp(30px, 6vh, 64px); display: grid; gap: 16px; justify-items: start; color: var(--cream); }
   .call p { font-size: 20px; font-weight: 600; }
   footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 32px; padding: 26px var(--m); background: var(--sea); color: #e9cfb4; font-size: 16px; }
   footer a { display: inline-block; padding: 4px 0; font-weight: 700; text-decoration: underline; text-underline-offset: 5px; }
   @media (min-width: 560px) and (max-width: 820px) {
-    .closing.closing { --fh: min(54svh, 560px); --fb: 118px; }
+    .closing.closing { --fh: min(var(--svh) * 54, 560px); --fb: 118px; }
   }
   @media (max-width: 820px) {
-    .closing { --fh: min(58svh, 128vw); --fx: 44%; --fb: 15svh; --tx: var(--m); --ty: 56px; --tt: clamp(60px, 21vw, 130px); }
+    .closing { --fh: min(var(--svh) * 58, 128vw); --fx: 44%; --fb: calc(var(--svh) * 15); --tx: var(--m); --ty: 56px; --tt: clamp(60px, 21vw, 130px); }
     .closing[data-lang='en'] { --tt: clamp(52px, 18vw, 116px); }
     .closing :global(.sea) { bottom: 0; width: 1500px; }
     .call { left: var(--m); right: var(--m); bottom: 22px; justify-items: stretch; text-align: center; gap: 12px; }
