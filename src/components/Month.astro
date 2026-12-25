@@ -9,6 +9,8 @@ import type { Dictionary } from '../i18n/es';
 interface Props { t: Dictionary['month']; lang: Locale }
 const { t, lang } = Astro.props;
 const days = Array.from({ length: DAYS }, (_, i) => i + 1);
+type Phase = { name: string; text: string; last?: string };
+const said = t.phases.flatMap(({ name, text, last }: Phase) => (last ? [{ name, text }, { name, text: last }] : [{ name, text }]));
 ---
 <section class="month" id={anchors[lang].month} data-month data-day-label={t.day} data-phases={JSON.stringify(t.phases)} aria-labelledby="t-month">
   <div class="inner">
@@ -20,8 +22,11 @@ const days = Array.from({ length: DAYS }, (_, i) => i + 1);
     </div>
     <div class="now">
       <p class="which" data-which>{t.day.replace('{n}', '1')}</p>
-      <h3 data-name>{t.phases[0].name}</h3>
-      <p class="what" data-what>{t.phases[0].text}</p>
+      <div class="say">
+        <div><h3 data-name>{t.phases[0].name}</h3><p data-what>{t.phases[0].text}</p></div>
+        {/* Todo lo que puede leerse aquí, invisible y en el mismo sitio: el hueco mide lo que el texto más largo y la lista no se mueve al girar. */}
+        {said.map((p) => <div class="ghost" aria-hidden="true"><b class="display">{p.name}</b><p>{p.text.replace('{n}', '16')}</p></div>)}
+      </div>
       <ol>
         {t.phases.map((p, i) => <li><button type="button" data-go={phases[i].from}><b>{p.days}</b><span>{p.name}</span></button></li>)}
       </ol>
@@ -46,8 +51,11 @@ const days = Array.from({ length: DAYS }, (_, i) => i + 1);
   .dial :global(.top) { position: absolute; left: 50%; top: 50%; width: 86%; height: auto; transform: translate(-50%, -50%) rotate(90deg); pointer-events: none; }
   .now { grid-area: now; }
   .which { font-size: 22px; font-weight: 700; color: var(--yolk); }
-  .now h3 { font-size: clamp(38px, 4.2vw, 64px); margin: 4px 0 12px; }
-  .what { font-size: 21px; min-height: 3em; max-width: 24em; }
+  .now h3, .ghost b { display: block; font-size: clamp(38px, 4.2vw, 64px); margin: 4px 0 12px; }
+  .say { display: grid; overflow-anchor: none; }
+  .say > div { grid-area: 1 / 1; }
+  .say p { font-size: 21px; max-width: 24em; }
+  .ghost { visibility: hidden; }
   ol { margin-top: 26px; }
   li button { display: flex; gap: 18px; width: 100%; padding: 13px 0; text-align: left; font-size: 19px; border-top: 2px solid #26435c; }
   li button b { width: 6.2em; flex: none; font-weight: 700; color: #a9c0d3; }

@@ -13,7 +13,7 @@ const { t, lang } = Astro.props;
     <h2 class="h2" id="t-faq">{t.title}</h2>
     <div>
       {t.items.map((item) => (
-        <details name="faq">
+        <details>
           <summary><span>{item.q}</span><i><Mark size={30} /></i></summary>
           <p>{item.a}</p>
         </details>
