@@ -19,12 +19,29 @@ export function beamShape(x: number, y: number, { angle, width }: Aim, reach = R
   return `polygon(${x.toFixed(1)}px ${y.toFixed(1)}px,${arc.join(',')})`;
 }
 
+/** Sitio de la lámpara en la escena; en la imagen del faro está siempre en el mismo punto. */
+function lampOf(scene: HTMLElement): [number, number] {
+  const t = scene.querySelector('[data-day] .tower')!.getBoundingClientRect();
+  const s = scene.getBoundingClientRect();
+  return [t.left - s.left + t.width * 0.472, t.top - s.top + t.height * 0.2575];
+}
+
+/** El borde de abajo del haz pasa entre las dos líneas del titular: una queda de día y la otra, de noche. */
+export function lightFirstLine(scene: HTMLElement, width: number): Aim {
+  const [x, y] = lampOf(scene);
+  const s = scene.getBoundingClientRect();
+  const line = scene.querySelector('[data-day] .title span')!.getBoundingClientRect();
+  const left = line.left - s.left < x;
+  const far = (left ? line.left : scene.querySelector('[data-day] .title')!.getBoundingClientRect().right) - s.left;
+  const edge = (Math.atan2(line.bottom - line.height * 0.02 - s.top - y, far - x) * 180) / Math.PI;
+  return { angle: ((edge + 360) % 360) + (left ? width : -width), width };
+}
+
 /** La luz de una escena: se gira con el ratón o el dedo, y al tocar la lámpara amanece. */
 export class Beam {
   aim: Aim;
   onTouch?: () => void;
   private day: HTMLElement;
-  private tower: HTMLElement;
   private lamp: HTMLButtonElement;
   private frame = 0;
   private turning = 0;
@@ -34,7 +51,6 @@ export class Beam {
 
   constructor(private scene: HTMLElement, private rest: () => Aim) {
     this.day = scene.querySelector('[data-day]')!;
-    this.tower = this.day.querySelector('.tower')!;
     this.lamp = scene.querySelector('[data-lamp]')!;
     this.aim = rest();
     this.measure();
@@ -100,22 +116,15 @@ export class Beam {
     step();
   }
 
-  private centre(): [number, number] {
-    // Sitio de la lámpara dentro de la imagen del faro.
-    const t = this.tower.getBoundingClientRect();
-    const s = this.scene.getBoundingClientRect();
-    return [t.left - s.left + t.width * 0.472, t.top - s.top + t.height * 0.2575];
-  }
-
   private measure() {
-    const [x, y] = this.centre();
+    const [x, y] = lampOf(this.scene);
     this.scene.style.setProperty('--lx', `${x}px`);
     this.scene.style.setProperty('--ly', `${y}px`);
     this.paint();
   }
 
   private paint() {
-    const [x, y] = this.centre();
+    const [x, y] = lampOf(this.scene);
     this.day.style.setProperty('--beam', beamShape(x, y, this.aim));
     this.lamp.setAttribute('aria-label', (this.lit ? this.lamp.dataset.on : this.lamp.dataset.off) ?? '');
   }
@@ -136,7 +145,7 @@ export class Beam {
   private turn(e: PointerEvent, ease: number) {
     cancelAnimationFrame(this.frame);
     const s = this.scene.getBoundingClientRect();
-    const [x, y] = this.centre();
+    const [x, y] = lampOf(this.scene);
     this.target = (Math.atan2(e.clientY - s.top - y, e.clientX - s.left - x) * 180) / Math.PI;
     if (this.turning) return;
     const step = () => {

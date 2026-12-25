@@ -34,7 +34,7 @@ const days = Array.from({ length: DAYS }, (_, i) => i + 1);
   .month { position: relative; background: var(--night); color: var(--cream); overflow: hidden; }
   .inner { max-width: 1360px; margin: auto; padding: clamp(28px, 3vw, 48px) var(--m) clamp(90px, 9vw, 140px); display: grid; grid-template: 'dial title' auto 'dial now' 1fr 'help now' auto / minmax(0, 1.12fr) minmax(0, 1fr); gap: 26px clamp(32px, 6vw, 96px); }
   .h2 { grid-area: title; padding-top: 26px; }
-  .dial { grid-area: dial; position: relative; width: min(100%, 660px); aspect-ratio: 1; border-radius: 50%; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; container-type: inline-size; justify-self: center; align-self: center; }
+  .dial { grid-area: dial; position: relative; width: min(100%, 660px, max(420px, 86svh)); aspect-ratio: 1; border-radius: 50%; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; container-type: inline-size; justify-self: center; align-self: center; }
   .dial:active { cursor: grabbing; }
   .dial:focus-visible { border-radius: 50%; outline-color: var(--yolk); }
   .light { position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(from calc(var(--turn, 0deg) - 21deg), var(--yolk) 42deg, transparent 0); }
